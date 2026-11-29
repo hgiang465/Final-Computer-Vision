@@ -1,8 +1,8 @@
 import joblib
 import numpy as np
 
-from . import config
-from .features import hand_vector, resample_by_time, sequence_features
+from vsl import config
+from vsl.features import hand_vector, resample_by_time, sequence_features
 
 
 class AlphabetPredictor:
@@ -12,17 +12,32 @@ class AlphabetPredictor:
         self.classes = list(self.model.classes_)
         self.name = bundle.get("name", "?")
 
-    def predict(self, hand21x3):
-        """hand21x3: (21,3) landmark thô. Trả về (nhãn, độ tin cậy)."""
+    def predict(self, hand21x3, allowed=None):
+        """hand21x3: (21,3) landmark thô. allowed: tập nhãn được phép (vd. chỉ chữ số, hoặc chỉ chữ cái).
+        Khi hai ký hiệu có hình tay giống nhau (2 và V), giới hạn theo chế độ giúp chọn đúng.
+        Trả về (nhãn, độ tin cậy)."""
         proba = self.model.predict_proba([hand_vector(hand21x3)])[0]
+        if allowed is not None:
+            mask = np.array([c in allowed for c in self.classes], dtype=float)
+            if mask.sum() > 0:
+                proba = proba * mask
+                total = proba.sum()
+                proba = proba / total if total > 0 else mask / mask.sum()
         i = int(np.argmax(proba))
         return self.classes[i], float(proba[i])
+
+    def allowed_for(self, number_mode):
+        """Các nhãn được phép: chế độ SỐ = chữ số (+ idle); chế độ CHỮ = mọi nhãn không phải chữ số."""
+        digits = {c for c in self.classes if str(c).isdigit()}
+        if number_mode:
+            return (digits | {config.IDLE_LABEL}) if digits else None
+        return set(self.classes) - digits
 
 
 class GesturePredictor:
     def __init__(self, path=None):
         import torch                      # import muộn: chỉ cần khi dùng module cử chỉ
-        from .gesture_model import SeqClassifier
+        from gesture_model import SeqClassifier
         self.torch = torch
         ck = torch.load(path or config.GESTURE_MODEL, map_location="cpu", weights_only=False)
         self.classes = ck["classes"]

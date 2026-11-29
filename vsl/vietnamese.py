@@ -1,15 +1,3 @@
-"""Ghép chữ cái + dấu thành tiếng Việt có dấu, và ghép câu từ cử chỉ (từ) + chữ cái (đánh vần).
-
-Chạy  python vietnamese.py  để tự kiểm tra các quy tắc ghép.
-
-Nguyên tắc:
-- Chữ cái được lưu dạng chữ cái gốc (H, O, N, G ...). Dấu KHÔNG gắn vào "ký tự trước đó" một cách máy móc,
-  mà được gắn vào đúng chữ cần dấu rồi hiển thị lại toàn bộ từ. Nhờ vậy dấu ký sau từng chữ (O rồi dấu mũ)
-  hay ký sau cả từ (HONG rồi dấu mũ, dấu huyền) đều ra cùng kết quả "HỒNG".
-- Dấu chất lượng:  DAU_MU (Â Ê Ô) · DAU_MOC (Ơ Ư) · DAU_TRANG (Ă) · DAU_GACH (Đ)
-- Dấu thanh:       DAU_SAC · DAU_HUYEN · DAU_HOI · DAU_NGA · DAU_NANG
-- Vị trí dấu thanh theo quy tắc chính tả phổ biến (kiểu mới: hòa, thủy). Xem _tone_index().
-"""
 import unicodedata
 
 TONES = {"DAU_SAC": "\u0301", "DAU_HUYEN": "\u0300", "DAU_HOI": "\u0309",
@@ -52,7 +40,7 @@ class Spelling:
             base = nfd[0]
             for c in nfd[1:]:
                 q = {"\u0302": "DAU_MU", "\u031B": "DAU_MOC", "\u0306": "DAU_TRANG"}.get(c, q)
-        if len(base) != 1 or not base.isalpha():
+        if len(base) != 1 or not (base.isalpha() or base.isdigit()):   # chữ cái hoặc chữ số
             return False
         self.letters.append(base)
         if q:
@@ -190,6 +178,7 @@ def _selftest():
         return s.spelling_text()
 
     cases = [
+        (["2", "1"], "21"),                                          # chữ số
         (["H", "O", "DAU_MU", "DAU_HUYEN", "N", "G"], "HỒNG"),     # dấu ký ngay sau từng chữ
         (["H", "O", "N", "G", "DAU_MU", "DAU_HUYEN"], "HỒNG"),     # dấu ký sau cả từ -> cùng kết quả
         (["T", "O", "A", "N", "DAU_SAC"], "TOÁN"),
@@ -215,6 +204,11 @@ def _selftest():
     for t in ["H", "O", "DAU_MU", "DAU_HUYEN", "N", "G"]:
         (b.add_mark if is_mark(t) else b.add_letter)(t)
     assert b.text() == "tôi tên là HỒNG", b.text()
+    c = SentenceBuilder()
+    for w in ["tôi", "năm", "nay"]:
+        c.add_word(w)
+    c.add_letter("2"); c.add_letter("1"); c.add_word("tuổi")
+    assert c.text() == "tôi năm nay 21 tuổi", c.text()
     b.undo(); b.undo()
     assert b.spelling_text() == "HỒ", b.spelling_text()       # hoàn tác 2 bước: bỏ G, bỏ N
     b.flush(); b.add_word("nhé")

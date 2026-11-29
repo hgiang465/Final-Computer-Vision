@@ -1,0 +1,527 @@
+{
+  "n_samples": 916,
+  "classes": [
+    "idle",
+    "xin chào",
+    "tạm biệt",
+    "cảm ơn",
+    "xin lỗi",
+    "tôi",
+    "bạn",
+    "tên",
+    "tuổi",
+    "sống",
+    "khỏe",
+    "có",
+    "không",
+    "DAU_SAC",
+    "DAU_HUYEN",
+    "DAU_HOI",
+    "DAU_NGA",
+    "DAU_NANG"
+  ],
+  "signers": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ],
+  "models": {
+    "lstm": {
+      "accuracy": 0.7914847161572053,
+      "macro_precision": 0.7914617821636865,
+      "macro_recall": 0.7913594976774777,
+      "macro_f1": 0.7880644485908256,
+      "per_signer_accuracy": {
+        "D": 0.7714285714285715,
+        "C": 0.8461538461538461,
+        "F": 0.7464788732394366,
+        "E": 0.9261744966442953,
+        "A": 0.7124183006535948,
+        "B": 0.7358490566037735
+      },
+      "per_signer_macro_f1": {
+        "D": 0.7267633014400919,
+        "C": 0.8347373558673867,
+        "F": 0.7235038146630853,
+        "E": 0.9189826207886063,
+        "A": 0.7124395185030309,
+        "B": 0.7309371184371184
+      },
+      "signer_mean_std": {
+        "accuracy": {
+          "mean": 0.7897505241205862,
+          "std": 0.08110068522864723
+        },
+        "macro_f1": {
+          "mean": 0.7745606216165534,
+          "std": 0.08382407294324203
+        }
+      },
+      "validation_macro_f1_mean": 0.7683339518639145,
+      "best_epoch_per_test_signer": {
+        "D": 13,
+        "C": 7,
+        "F": 10,
+        "E": 16,
+        "A": 8,
+        "B": 6
+      },
+      "per_class": [
+        {
+          "label": "idle",
+          "precision": 0.5357142857142857,
+          "recall": 0.5660377358490566,
+          "f1": 0.5504587155963303,
+          "support": 53
+        },
+        {
+          "label": "xin chào",
+          "precision": 0.6615384615384615,
+          "recall": 0.86,
+          "f1": 0.7478260869565218,
+          "support": 50
+        },
+        {
+          "label": "tạm biệt",
+          "precision": 0.7608695652173914,
+          "recall": 0.6862745098039216,
+          "f1": 0.7216494845360825,
+          "support": 51
+        },
+        {
+          "label": "cảm ơn",
+          "precision": 0.98,
+          "recall": 0.98,
+          "f1": 0.98,
+          "support": 50
+        },
+        {
+          "label": "xin lỗi",
+          "precision": 0.9183673469387755,
+          "recall": 0.9,
+          "f1": 0.9090909090909091,
+          "support": 50
+        },
+        {
+          "label": "tôi",
+          "precision": 0.9607843137254902,
+          "recall": 0.9607843137254902,
+          "f1": 0.9607843137254902,
+          "support": 51
+        },
+        {
+          "label": "bạn",
+          "precision": 0.7758620689655172,
+          "recall": 0.9,
+          "f1": 0.8333333333333334,
+          "support": 50
+        },
+        {
+          "label": "tên",
+          "precision": 0.8103448275862069,
+          "recall": 0.94,
+          "f1": 0.8703703703703703,
+          "support": 50
+        },
+        {
+          "label": "tuổi",
+          "precision": 0.9130434782608695,
+          "recall": 0.7924528301886793,
+          "f1": 0.8484848484848485,
+          "support": 53
+        },
+        {
+          "label": "sống",
+          "precision": 0.9375,
+          "recall": 0.9,
+          "f1": 0.9183673469387755,
+          "support": 50
+        },
+        {
+          "label": "khỏe",
+          "precision": 0.9807692307692307,
+          "recall": 1.0,
+          "f1": 0.9902912621359223,
+          "support": 51
+        },
+        {
+          "label": "có",
+          "precision": 0.6833333333333333,
+          "recall": 0.82,
+          "f1": 0.7454545454545455,
+          "support": 50
+        },
+        {
+          "label": "không",
+          "precision": 0.7735849056603774,
+          "recall": 0.803921568627451,
+          "f1": 0.7884615384615384,
+          "support": 51
+        },
+        {
+          "label": "DAU_SAC",
+          "precision": 0.6153846153846154,
+          "recall": 0.48,
+          "f1": 0.5393258426966292,
+          "support": 50
+        },
+        {
+          "label": "DAU_HUYEN",
+          "precision": 0.6486486486486487,
+          "recall": 0.48,
+          "f1": 0.5517241379310345,
+          "support": 50
+        },
+        {
+          "label": "DAU_HOI",
+          "precision": 0.8222222222222222,
+          "recall": 0.74,
+          "f1": 0.7789473684210526,
+          "support": 50
+        },
+        {
+          "label": "DAU_NGA",
+          "precision": 0.6086956521739131,
+          "recall": 0.56,
+          "f1": 0.5833333333333334,
+          "support": 50
+        },
+        {
+          "label": "DAU_NANG",
+          "precision": 0.8596491228070176,
+          "recall": 0.875,
+          "f1": 0.8672566371681416,
+          "support": 56
+        }
+      ],
+      "top_confusions": [
+        {
+          "true": "DAU_HUYEN",
+          "predicted": "DAU_NGA",
+          "count": 14,
+          "rate_of_true_class": 0.28
+        },
+        {
+          "true": "DAU_NGA",
+          "predicted": "DAU_HUYEN",
+          "count": 8,
+          "rate_of_true_class": 0.16
+        },
+        {
+          "true": "idle",
+          "predicted": "xin chào",
+          "count": 7,
+          "rate_of_true_class": 0.1320754716981132
+        },
+        {
+          "true": "idle",
+          "predicted": "tạm biệt",
+          "count": 7,
+          "rate_of_true_class": 0.1320754716981132
+        },
+        {
+          "true": "tuổi",
+          "predicted": "tên",
+          "count": 7,
+          "rate_of_true_class": 0.1320754716981132
+        },
+        {
+          "true": "có",
+          "predicted": "bạn",
+          "count": 7,
+          "rate_of_true_class": 0.14
+        },
+        {
+          "true": "DAU_SAC",
+          "predicted": "xin chào",
+          "count": 7,
+          "rate_of_true_class": 0.14
+        },
+        {
+          "true": "DAU_HOI",
+          "predicted": "DAU_SAC",
+          "count": 6,
+          "rate_of_true_class": 0.12
+        },
+        {
+          "true": "DAU_NGA",
+          "predicted": "DAU_SAC",
+          "count": 6,
+          "rate_of_true_class": 0.12
+        },
+        {
+          "true": "tạm biệt",
+          "predicted": "idle",
+          "count": 5,
+          "rate_of_true_class": 0.09803921568627451
+        }
+      ],
+      "evaluation": "nested_leave_one_signer_out",
+      "latency_ms_per_sequence_cpu": 1.5038420000200858,
+      "parameters": 175506,
+      "train_eval_seconds": 294.35082364082336
+    },
+    "gru": {
+      "accuracy": 0.8089519650655022,
+      "macro_precision": 0.8111754155790148,
+      "macro_recall": 0.8089461298146092,
+      "macro_f1": 0.8088458742798691,
+      "per_signer_accuracy": {
+        "D": 0.8285714285714286,
+        "C": 0.8397435897435898,
+        "F": 0.7605633802816901,
+        "E": 0.8926174496644296,
+        "A": 0.7450980392156863,
+        "B": 0.7641509433962265
+      },
+      "per_signer_macro_f1": {
+        "D": 0.8081040416188671,
+        "C": 0.8344552853706172,
+        "F": 0.7496180395303202,
+        "E": 0.8842206340271355,
+        "A": 0.7522562913547568,
+        "B": 0.7649772336175844
+      },
+      "signer_mean_std": {
+        "accuracy": {
+          "mean": 0.8051241384788419,
+          "std": 0.05774245890141768
+        },
+        "macro_f1": {
+          "mean": 0.7989385875865468,
+          "std": 0.05363505499138151
+        }
+      },
+      "validation_macro_f1_mean": 0.8077239742112305,
+      "best_epoch_per_test_signer": {
+        "D": 18,
+        "C": 7,
+        "F": 7,
+        "E": 10,
+        "A": 7,
+        "B": 8
+      },
+      "per_class": [
+        {
+          "label": "idle",
+          "precision": 0.4642857142857143,
+          "recall": 0.49056603773584906,
+          "f1": 0.47706422018348627,
+          "support": 53
+        },
+        {
+          "label": "xin chào",
+          "precision": 0.7321428571428571,
+          "recall": 0.82,
+          "f1": 0.7735849056603774,
+          "support": 50
+        },
+        {
+          "label": "tạm biệt",
+          "precision": 0.7872340425531915,
+          "recall": 0.7254901960784313,
+          "f1": 0.7551020408163265,
+          "support": 51
+        },
+        {
+          "label": "cảm ơn",
+          "precision": 0.9259259259259259,
+          "recall": 1.0,
+          "f1": 0.9615384615384616,
+          "support": 50
+        },
+        {
+          "label": "xin lỗi",
+          "precision": 0.9574468085106383,
+          "recall": 0.9,
+          "f1": 0.9278350515463918,
+          "support": 50
+        },
+        {
+          "label": "tôi",
+          "precision": 1.0,
+          "recall": 0.9607843137254902,
+          "f1": 0.98,
+          "support": 51
+        },
+        {
+          "label": "bạn",
+          "precision": 0.7719298245614035,
+          "recall": 0.88,
+          "f1": 0.822429906542056,
+          "support": 50
+        },
+        {
+          "label": "tên",
+          "precision": 0.8888888888888888,
+          "recall": 0.96,
+          "f1": 0.9230769230769231,
+          "support": 50
+        },
+        {
+          "label": "tuổi",
+          "precision": 0.96,
+          "recall": 0.9056603773584906,
+          "f1": 0.9320388349514563,
+          "support": 53
+        },
+        {
+          "label": "sống",
+          "precision": 0.9361702127659575,
+          "recall": 0.88,
+          "f1": 0.9072164948453608,
+          "support": 50
+        },
+        {
+          "label": "khỏe",
+          "precision": 0.9807692307692307,
+          "recall": 1.0,
+          "f1": 0.9902912621359223,
+          "support": 51
+        },
+        {
+          "label": "có",
+          "precision": 0.6938775510204082,
+          "recall": 0.68,
+          "f1": 0.6868686868686869,
+          "support": 50
+        },
+        {
+          "label": "không",
+          "precision": 0.8571428571428571,
+          "recall": 0.8235294117647058,
+          "f1": 0.84,
+          "support": 51
+        },
+        {
+          "label": "DAU_SAC",
+          "precision": 0.7115384615384616,
+          "recall": 0.74,
+          "f1": 0.7254901960784313,
+          "support": 50
+        },
+        {
+          "label": "DAU_HUYEN",
+          "precision": 0.5454545454545454,
+          "recall": 0.48,
+          "f1": 0.5106382978723404,
+          "support": 50
+        },
+        {
+          "label": "DAU_HOI",
+          "precision": 0.8837209302325582,
+          "recall": 0.76,
+          "f1": 0.8172043010752689,
+          "support": 50
+        },
+        {
+          "label": "DAU_NGA",
+          "precision": 0.6296296296296297,
+          "recall": 0.68,
+          "f1": 0.6538461538461539,
+          "support": 50
+        },
+        {
+          "label": "DAU_NANG",
+          "precision": 0.875,
+          "recall": 0.875,
+          "f1": 0.875,
+          "support": 56
+        }
+      ],
+      "top_confusions": [
+        {
+          "true": "DAU_HUYEN",
+          "predicted": "DAU_NGA",
+          "count": 14,
+          "rate_of_true_class": 0.28
+        },
+        {
+          "true": "xin chào",
+          "predicted": "idle",
+          "count": 8,
+          "rate_of_true_class": 0.16
+        },
+        {
+          "true": "idle",
+          "predicted": "tạm biệt",
+          "count": 7,
+          "rate_of_true_class": 0.1320754716981132
+        },
+        {
+          "true": "idle",
+          "predicted": "xin chào",
+          "count": 6,
+          "rate_of_true_class": 0.11320754716981132
+        },
+        {
+          "true": "có",
+          "predicted": "DAU_HUYEN",
+          "count": 6,
+          "rate_of_true_class": 0.12
+        },
+        {
+          "true": "DAU_HUYEN",
+          "predicted": "DAU_SAC",
+          "count": 6,
+          "rate_of_true_class": 0.12
+        },
+        {
+          "true": "tạm biệt",
+          "predicted": "idle",
+          "count": 5,
+          "rate_of_true_class": 0.09803921568627451
+        },
+        {
+          "true": "có",
+          "predicted": "bạn",
+          "count": 5,
+          "rate_of_true_class": 0.1
+        },
+        {
+          "true": "không",
+          "predicted": "xin chào",
+          "count": 5,
+          "rate_of_true_class": 0.09803921568627451
+        },
+        {
+          "true": "DAU_NGA",
+          "predicted": "DAU_SAC",
+          "count": 5,
+          "rate_of_true_class": 0.1
+        }
+      ],
+      "evaluation": "nested_leave_one_signer_out",
+      "latency_ms_per_sequence_cpu": 4.558825999993132,
+      "parameters": 132498,
+      "train_eval_seconds": 407.6369740962982
+    }
+  },
+  "evaluation": "nested_leave_one_signer_out",
+  "validation_signer_per_test_signer": {
+    "D": "C",
+    "C": "F",
+    "F": "E",
+    "E": "A",
+    "A": "B",
+    "B": "D"
+  },
+  "config": {
+    "epochs": 40,
+    "hidden": 96,
+    "layers": 2,
+    "aug_factor": 3,
+    "dropout": 0.3,
+    "weight_decay": 0.0001,
+    "early_stopping_metric": "validation_macro_f1",
+    "early_stopping_patience": 6,
+    "early_stopping_min_delta": 0.005,
+    "seed": 0,
+    "final_epochs": 7
+  },
+  "epoch_metrics_csv": "D:\\PYTHON\\Final-Computer-Vision\\results\\gesture_epoch_metrics.csv",
+  "best_model": "gru"
+}

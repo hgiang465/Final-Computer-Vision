@@ -26,3 +26,15 @@ DAU_TRANG(Ă)
 DAU_MOC (Ơ Ư)
 #idle = bàn tay KHÔNG làm chữ cái nào (tay nghỉ, nắm lỏng, các hình tay linh tinh). Rất nên thu để app đỡ đoán bừa.
 idle
+# --- CHỮ SỐ (ký hiệu tĩnh). Đối chiếu với video VSL để sửa cho đúng. ---
+# Số có hình tay giống chữ cái (vd. 2 giống V, 0 giống O) vẫn thu bình thường: app dùng chế độ SỐ/CHỮ để phân biệt.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9

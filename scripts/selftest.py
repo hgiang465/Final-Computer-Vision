@@ -39,8 +39,12 @@ with open(config.ALPHABET_CSV, "w", newline="", encoding="utf-8") as f:
                 pts = tpl * rng.uniform(0.9, 1.1) + rng.normal(0, 0.05, (21, 3)) + rng.normal(0, 0.3, 3)
                 w.writerow([person, lab] + [float(v) for v in pts.reshape(-1)])
 rep = train_alphabet.run()
-acc_a = rep["models"][rep["best_model"]]["leave_one_signer_out"]["accuracy"]
-print(f"-> accuracy (dữ liệu giả, leave-one-signer-out): {acc_a:.3f}")
+acc_a = rep["nested_loso"]["accuracy"]
+assert set(rep["nested_loso"]["per_signer_accuracy"]) == {"P1", "P2", "P3"}
+assert set(rep["nested_loso"]["selected_model_per_test_signer"]) == {"P1", "P2", "P3"}
+assert set(rep["nested_loso"]["validation_signer_per_test_signer"]) == {"P1", "P2", "P3"}
+assert set(rep["nested_loso"]["validation_signer_per_test_signer"].values()) == {"P1", "P2", "P3"}
+print(f"-> accuracy (dữ liệu giả, nested leave-one-signer-out): {acc_a:.3f}")
 ok_all &= acc_a > 0.8
 
 from vsl.predictors import AlphabetPredictor  # noqa: E402
@@ -89,6 +93,12 @@ if HAVE_TORCH:
                                     pose_present=pp, person=person, label=g)
     rep = train_gesture.run(epochs=10, hidden=32, aug=1)
     acc_g = max(m["accuracy"] for m in rep["models"].values())
+    import pandas as pd
+    epoch_metrics = pd.read_csv(rep["epoch_metrics_csv"])
+    assert {"train_loss", "train_accuracy", "validation_loss", "validation_accuracy",
+            "validation_macro_f1"}.issubset(epoch_metrics.columns)
+    assert (epoch_metrics["phase"] == "validation").any()
+    assert epoch_metrics.loc[epoch_metrics["phase"] == "validation", "validation_loss"].notna().all()
     print(f"-> accuracy tốt nhất (dữ liệu giả, leave-one-signer-out): {acc_g:.3f}")
     ok_all &= acc_g > 0.7
 

@@ -1,18 +1,4 @@
-"""APP GHÉP CÂU: một app duy nhất, KHÔNG cần chuyển chế độ.
-
-Bạn ký liên tục:  tôi  tên  là  H  O  [dấu mũ]  [dấu huyền]  N  G   ->   "tôi tên là HỒNG"
-
-Cách app phân biệt (tự động, dựa vào chuyển động của bàn tay):
-  * Tay ĐỨNG YÊN ~0,2 giây  -> đang giữ một chữ cái  -> nhận diện bằng model chữ cái (Module 1)
-  * Tay ĐANG DI CHUYỂN      -> đang ký một từ hoặc một dấu (sắc/huyền/hỏi/ngã/nặng...) -> model cử chỉ (Module 2)
-      - nhãn bắt đầu bằng DAU_  -> ghép vào từ đang đánh vần (đúng chữ cần dấu, đúng vị trí dấu thanh)
-      - nhãn khác               -> thêm thành một từ của câu
-  * Không thấy tay ~1,5 giây -> kết thúc từ đang đánh vần, sang từ mới
-
-Phím:  SPACE = kết thúc từ đang đánh vần | b = hoàn tác bước cuối | c = xoá hết | q = thoát
-       ,  = giảm ngưỡng chuyển động (nhạy hơn)  |  .  = tăng ngưỡng (đỡ nhạy)  -> chỉnh khi app nhầm chữ <-> cử chỉ
-Cần có: models/alphabet_model.joblib và models/gesture_model.pt (nếu thiếu một trong hai thì app chỉ dùng phần còn lại).
-"""
+import argparse
 import collections
 import json
 import time
@@ -20,30 +6,30 @@ import time
 import cv2
 import numpy as np
 
-from vsl import config, config_sentence as cs
+from vsl import config
+from vsl import config_sentence as cs
 from vsl.features import hand_scale, main_hand
+from vsl.nosign import SCENARIOS, NoSignTest, print_summary
 from vsl.landmark_extractor import LandmarkExtractor, draw_landmarks, open_camera
 from vsl.predictors import AlphabetPredictor
 from vsl.ui import draw_texts
 from vsl.vietnamese import MARK_NAMES, SentenceBuilder, is_mark
 
-STATE_TEXT = {"none": "không thấy tay", "settling": "chờ tay ổn định",
-              "still": "đứng yên (đọc CHỮ CÁI)", "moving": "đang di chuyển (đọc CỬ CHỈ/DẤU)"}
-
-
 def summarize_latency(lat):
     out = {}
-    for mode, values in lat.items():
-        if len(values) > 10:
-            samples = np.asarray(values)
-            out[mode] = {
-                "frames": int(len(samples)),
-                "mean_ms": float(samples.mean()),
-                "median_ms": float(np.median(samples)),
-                "p95_ms": float(np.percentile(samples, 95)),
-                "fps_pipeline": float(1000 / samples.mean()),
-            }
+    for mode, v in lat.items():
+        if len(v) > 10:
+            a = np.array(v)
+            out[mode] = {"frames": int(len(a)), "mean_ms": float(a.mean()), "median_ms": float(np.median(a)),
+                         "p95_ms": float(np.percentile(a, 95)), "fps_pipeline": float(1000 / a.mean())}
     return out
+
+
+# Chế độ SỐ / CHỮ: cứ ký "MODE_SO" (cử chỉ) hoặc bấm phím n để vào chế độ SỐ, "MODE_CHU" hoặc n lần nữa để về CHỮ.
+MODE_NUMBER_TOKEN, MODE_LETTER_TOKEN = "MODE_SO", "MODE_CHU"
+
+STATE_TEXT = {"none": "không thấy tay", "settling": "chờ tay ổn định",
+              "still": "đứng yên (đọc CHỮ CÁI)", "moving": "đang di chuyển (đọc CỬ CHỈ/DẤU)"}
 
 
 class MotionTracker:
@@ -87,6 +73,20 @@ class MotionTracker:
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--nosign", type=int, default=0, metavar="GIÂY", help="chạy test không ký hiệu trong ngần này giây")
+    ap.add_argument("--scenario", default="tay_nghi", choices=sorted(SCENARIOS), help="kịch bản của test")
+    ap.add_argument("--person", default="?", help="mã người thực hiện test")
+    ap.add_argument("--summary", action="store_true", help="in bảng tổng hợp các lần test rồi thoát")
+    args, _ = ap.parse_known_args()
+    if args.summary:
+        print_summary()
+        return
+    test = NoSignTest(args.nosign, args.scenario, args.person) if args.nosign > 0 else None
+    if test:
+        print(f"TEST KHÔNG KÝ HIỆU: {SCENARIOS[args.scenario]}. Có 5 giây chuẩn bị, sau đó {args.nosign} giây đo. "
+              f"KHÔNG ký hiệu gì cả.")
+
     alpha = AlphabetPredictor() if config.ALPHABET_MODEL.exists() else None
     gest = None
     if config.GESTURE_MODEL.exists():
@@ -106,16 +106,35 @@ def main():
     builder = SentenceBuilder()
 
     recent = collections.deque(maxlen=config.ALPHABET_VOTE_WINDOW)
-    stable_label, stable_count, last_committed, committed_letter = None, 0, None, None
+    stable_label, stable_count, last_committed = None, 0, None
     buf = collections.deque()
     preds = collections.deque(maxlen=config.GESTURE_CONFIRM)
     frame_i, cooldown_until, need_still, none_since, letters_blocked_until = 0, 0.0, False, None, 0.0
+    number_mode = False                      # False = đọc CHỮ CÁI, True = đọc CHỮ SỐ
     lat, fps, t_prev = [], 0.0, time.perf_counter()
     note, note_until, cur, cur_until = "", 0.0, None, 0.0
 
     def say(msg, secs=3.0):
         nonlocal note, note_until
         note, note_until = msg, time.time() + secs
+
+    def log_event(kind, token):
+        """Ghi 1 sự kiện app tự nhận (chỉ có tác dụng khi đang chạy --nosign)."""
+        if test:
+            test.log(kind, token)
+
+    def set_mode(on, announce=True):
+        """Đổi chế độ SỐ/CHỮ. Vào chế độ SỐ thì kết thúc từ đang đánh vần (số là một từ riêng)."""
+        nonlocal number_mode, stable_label, stable_count, last_committed
+        if on == number_mode:
+            return
+        if on:
+            builder.flush()
+        number_mode = on
+        recent.clear()
+        stable_label, stable_count, last_committed = None, 0, None
+        if announce:
+            say("Chế độ SỐ" if on else "Chế độ CHỮ")
 
     while True:
         ok, frame = cap.read()
@@ -133,6 +152,7 @@ def main():
             if builder.spelling and now - none_since >= cs.WORD_GAP_SECONDS:
                 builder.flush()
                 say("Kết thúc từ đánh vần")
+                set_mode(False, announce=False)      # hết câu/từ: về chế độ CHỮ
         else:
             none_since = None
 
@@ -141,7 +161,7 @@ def main():
         if state == "still" and alpha is not None and now >= letters_blocked_until:
             hand = main_hand(fl.hand_list)
             if hand is not None:
-                label, conf = alpha.predict(hand)
+                label, conf = alpha.predict(hand, allowed=alpha.allowed_for(number_mode))
                 good = conf >= config.ALPHABET_CONF and label != config.IDLE_LABEL
                 recent.append(label if good else None)
                 voted = collections.Counter(recent).most_common(1)[0][0]
@@ -151,13 +171,13 @@ def main():
                 else:
                     stable_label, stable_count = voted, 1
                 if voted is not None and stable_count >= config.ALPHABET_HOLD_FRAMES and voted != last_committed:
+                    log_event("dau" if is_mark(voted) else ("chu_so" if voted.isdigit() else "chu_cai"), voted)
                     if is_mark(voted):
                         say(MARK_NAMES[voted] + (" → " + builder.spelling_text() if builder.add_mark(voted)
                                                  else ": chưa có chữ để gắn dấu"))
                     else:
                         builder.add_letter(voted)
-                        committed_letter = voted
-                        say(f"Chữ: {voted}")
+                        say(f"{'Số' if voted.isdigit() else 'Chữ'}: {voted}")
                     last_committed = voted
         else:
             recent.clear()
@@ -184,13 +204,19 @@ def main():
                     good = label != config.IDLE_LABEL and conf >= config.GESTURE_CONF
                     preds.append(label if good else None)
                     if len(preds) == preds.maxlen and preds[0] is not None and len(set(preds)) == 1:
-                        if is_mark(label):
+                        if label in (MODE_NUMBER_TOKEN, MODE_LETTER_TOKEN):
+                            log_event("che_do", label)
+                            set_mode(label == MODE_NUMBER_TOKEN)
+                        elif is_mark(label):
+                            log_event("dau", label)
                             if builder.add_mark(label):
                                 say(f"{MARK_NAMES[label]} → {builder.spelling_text()}")
                             else:
                                 say(f"{MARK_NAMES[label]}: chưa có chữ để gắn dấu")
                         else:
+                            log_event("tu", label)
                             builder.add_word(label)
+                            set_mode(False, announce=False)      # sau một từ cử chỉ: về chế độ CHỮ
                             say(f"Từ: {label}")
                         cooldown_until = now + config.GESTURE_COOLDOWN
                         need_still = True
@@ -201,6 +227,8 @@ def main():
                     preds.clear()
         gesture_text = f"{cur[0]} ({cur[1]:.2f})" if cur and time.time() < cur_until else None
         lat.append((time.perf_counter() - t0) * 1000)
+        if test:
+            test.tick(now, bool(fl.hand_present.any()), lat[-1])
 
         # ---- giao diện ----
         draw_landmarks(frame, fl, draw_pose=gest is not None)
@@ -211,29 +239,29 @@ def main():
         if len(sentence) > 55:
             sentence = "…" + sentence[-54:]
         items = [
-            (f"Tay: {STATE_TEXT[state]}"
-             f"{' (' + str(min(tracker.still_count, tracker.still_frames)) + '/' + str(tracker.still_frames) + ')' if state == 'settling' else ''}   "
-             f"chuyển động {motion:.3f} (ngưỡng {tracker.lo:.3f}/{tracker.hi:.3f})   "
+            (f"Tay: {STATE_TEXT[state]}   chuyển động {motion:.3f} (ngưỡng {tracker.lo:.3f}/{tracker.hi:.3f})   "
              f"FPS {fps:4.1f}", (15, 8), 20, (255, 255, 255)),
-            (f"Chữ cái: {letter_text or '-'} "
-             f"{('|' + ' ' if letter_text else '')}{'giữ ' + str(min(stable_count, config.ALPHABET_HOLD_FRAMES)) + '/' + str(config.ALPHABET_HOLD_FRAMES) if letter_text else ''} "
-             f"| vừa nhận: {committed_letter or '-'}      "
+            (f"[{'SỐ' if number_mode else 'CHỮ'}] {'Số' if number_mode else 'Chữ cái'}: {letter_text or '-'}      "
              f"Cử chỉ/dấu: {gesture_text or '-'}", (15, 36), 26, (0, 255, 0)),
             (f"Đang đánh vần: {builder.spelling_text() or '-'}", (15, 72), 28, (0, 220, 255)),
             ("Câu: " + sentence, (15, 110), 34, (255, 255, 255)),
             (note if time.time() < note_until else "", (15, 156), 22, (0, 165, 255)),
-            ("SPACE: hết từ | b: hoàn tác | c: xoá hết | ,/. : chỉnh độ nhạy chuyển động | q: thoát",
+            ("SPACE: hết từ | n: chế độ số/chữ | b: hoàn tác | c: xoá hết | ,/. : độ nhạy | q: thoát",
              (15, frame.shape[0] - 32), 20, (255, 255, 255)),
         ]
-        draw_texts(frame, items, panel=(0, 0, frame.shape[1], 190))
+        if test:
+            items.append((test.status(), (15, 190), 26, (0, 0, 255)))
+        draw_texts(frame, items, panel=(0, 0, frame.shape[1], 230 if test else 190))
         cv2.imshow("VSL - Ghep cau", frame)
 
         key = cv2.waitKey(1) & 0xFF
-        if key == ord("q"):
+        if key == ord("q") or (test and test.finished):
             break
         elif key == ord(" "):
             if builder.flush():
                 say("Kết thúc từ đánh vần")
+        elif key == ord("n"):
+            set_mode(not number_mode)
         elif key == ord("b"):
             builder.undo()
         elif key == ord("c"):
@@ -246,6 +274,8 @@ def main():
     extractor.close()
     cap.release()
     cv2.destroyAllWindows()
+    if test and test.started:
+        test.save()
     stats = summarize_latency({"sentence": lat})
     for m, s in stats.items():
         print(f"\nĐộ trễ: trung bình {s['mean_ms']:.1f} ms | median {s['median_ms']:.1f} | p95 {s['p95_ms']:.1f} "

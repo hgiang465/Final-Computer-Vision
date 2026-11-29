@@ -75,6 +75,19 @@ vào thư mục `models/mediapipe/`:
    python train_alphabet.py
    python train_gesture.py
    ```
+
+Huấn luyện cử chỉ cần ít nhất 3 signer: mỗi fold giữ một signer làm test, chọn một signer khác làm validation theo
+vòng xoay có seed cố định, và dùng các signer còn lại để train. Các chỉ số train/validation loss, accuracy và macro-F1
+được in theo từng epoch và lưu trong `results/gesture_epoch_metrics.csv`. Epoch tốt nhất được chọn theo validation
+macro-F1; huấn luyện fold dừng sau 6 epoch không cải thiện macro-F1 ít nhất 0.005. Mặc định dùng hidden size 96,
+dropout 0.3 và weight decay 1e-4. Mô hình cuối train trên toàn bộ dữ liệu với số epoch trung vị từ các fold; train
+metrics ở bước này không phải validation/test metrics.
+
+Huấn luyện bảng chữ cái dùng nested split theo người: mỗi vòng giữ một signer làm test, chọn một signer khác làm
+validation theo vòng xoay có seed cố định, và dùng các signer còn lại để train/chọn mô hình. Sau đó train lại trên
+train + validation rồi đánh giá signer test. Với 10 signer, mỗi fold có 8 train, 1 validation, 1 test; mỗi signer
+làm test đúng một lần. Các frame của một signer không bị chia giữa các tập. Cần ít nhất 3 signer.
+
 4. Chạy ứng dụng:
 
    ```bash
