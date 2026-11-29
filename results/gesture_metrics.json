@@ -30,114 +30,132 @@
   ],
   "models": {
     "lstm": {
-      "accuracy": 0.7914847161572053,
-      "macro_precision": 0.7914617821636865,
-      "macro_recall": 0.7913594976774777,
-      "macro_f1": 0.7880644485908256,
+      "accuracy": 0.7783842794759825,
+      "macro_precision": 0.7766583580251699,
+      "macro_recall": 0.7783338912084751,
+      "macro_f1": 0.774002554009964,
       "per_signer_accuracy": {
-        "D": 0.7714285714285715,
-        "C": 0.8461538461538461,
+        "D": 0.819047619047619,
+        "C": 0.7948717948717948,
         "F": 0.7464788732394366,
-        "E": 0.9261744966442953,
-        "A": 0.7124183006535948,
-        "B": 0.7358490566037735
+        "E": 0.8993288590604027,
+        "A": 0.6666666666666666,
+        "B": 0.7075471698113207
       },
       "per_signer_macro_f1": {
-        "D": 0.7267633014400919,
-        "C": 0.8347373558673867,
-        "F": 0.7235038146630853,
-        "E": 0.9189826207886063,
-        "A": 0.7124395185030309,
-        "B": 0.7309371184371184
+        "D": 0.80088521389814,
+        "C": 0.7789028989777184,
+        "F": 0.7157819005218835,
+        "E": 0.8889007687072703,
+        "A": 0.6730693728455878,
+        "B": 0.7048030673030674
       },
       "signer_mean_std": {
         "accuracy": {
-          "mean": 0.7897505241205862,
-          "std": 0.08110068522864723
+          "mean": 0.7723234971162068,
+          "std": 0.08348558468094557
         },
         "macro_f1": {
-          "mean": 0.7745606216165534,
-          "std": 0.08382407294324203
+          "mean": 0.7603905370422779,
+          "std": 0.07899656828187042
         }
       },
-      "validation_macro_f1_mean": 0.7683339518639145,
+      "validation_macro_f1_mean": 0.7247515811794253,
+      "best_epoch": 12,
       "best_epoch_per_test_signer": {
-        "D": 13,
-        "C": 7,
-        "F": 10,
-        "E": 16,
-        "A": 8,
-        "B": 6
+        "D": 12,
+        "C": 12,
+        "F": 12,
+        "E": 12,
+        "A": 12,
+        "B": 12
       },
+      "validation_curve_mean": [
+        0.36305500490358567,
+        0.5611512705508545,
+        0.6363933661704105,
+        0.6631039908342004,
+        0.7138924621267021,
+        0.7077589796801079,
+        0.7068299384089141,
+        0.7116233441665121,
+        0.7244523729802981,
+        0.7207382012858229,
+        0.7271771274053176,
+        0.7247515811794253,
+        0.7225769457495289,
+        0.7249618210296457,
+        0.7246046868862798
+      ],
       "per_class": [
         {
           "label": "idle",
-          "precision": 0.5357142857142857,
-          "recall": 0.5660377358490566,
-          "f1": 0.5504587155963303,
+          "precision": 0.4107142857142857,
+          "recall": 0.4339622641509434,
+          "f1": 0.42201834862385323,
           "support": 53
         },
         {
           "label": "xin chào",
-          "precision": 0.6615384615384615,
-          "recall": 0.86,
-          "f1": 0.7478260869565218,
+          "precision": 0.7796610169491526,
+          "recall": 0.92,
+          "f1": 0.8440366972477065,
           "support": 50
         },
         {
           "label": "tạm biệt",
-          "precision": 0.7608695652173914,
-          "recall": 0.6862745098039216,
-          "f1": 0.7216494845360825,
+          "precision": 0.74,
+          "recall": 0.7254901960784313,
+          "f1": 0.7326732673267327,
           "support": 51
         },
         {
           "label": "cảm ơn",
-          "precision": 0.98,
-          "recall": 0.98,
-          "f1": 0.98,
+          "precision": 0.9411764705882353,
+          "recall": 0.96,
+          "f1": 0.9504950495049505,
           "support": 50
         },
         {
           "label": "xin lỗi",
-          "precision": 0.9183673469387755,
+          "precision": 0.6617647058823529,
           "recall": 0.9,
-          "f1": 0.9090909090909091,
+          "f1": 0.7627118644067796,
           "support": 50
         },
         {
           "label": "tôi",
-          "precision": 0.9607843137254902,
-          "recall": 0.9607843137254902,
-          "f1": 0.9607843137254902,
+          "precision": 0.9787234042553191,
+          "recall": 0.9019607843137255,
+          "f1": 0.9387755102040817,
           "support": 51
         },
         {
           "label": "bạn",
-          "precision": 0.7758620689655172,
-          "recall": 0.9,
-          "f1": 0.8333333333333334,
+          "precision": 0.8333333333333334,
+          "recall": 0.8,
+          "f1": 0.8163265306122449,
           "support": 50
         },
         {
           "label": "tên",
-          "precision": 0.8103448275862069,
-          "recall": 0.94,
-          "f1": 0.8703703703703703,
+          "precision": 0.8,
+          "recall": 0.96,
+          "f1": 0.8727272727272727,
           "support": 50
         },
         {
           "label": "tuổi",
-          "precision": 0.9130434782608695,
-          "recall": 0.7924528301886793,
-          "f1": 0.8484848484848485,
+          "precision": 0.92,
+          "recall": 0.8679245283018868,
+          "f1": 0.8932038834951457,
           "support": 53
         },
         {
           "label": "sống",
-          "precision": 0.9375,
-          "recall": 0.9,
-          "f1": 0.9183673469387755,
+          "precision": 0.88,
+          "recall": 0.88,
+          "f1": 0.88,
           "support": 50
         },
         {
@@ -149,51 +167,51 @@
         },
         {
           "label": "có",
-          "precision": 0.6833333333333333,
-          "recall": 0.82,
-          "f1": 0.7454545454545455,
+          "precision": 0.7727272727272727,
+          "recall": 0.68,
+          "f1": 0.723404255319149,
           "support": 50
         },
         {
           "label": "không",
-          "precision": 0.7735849056603774,
-          "recall": 0.803921568627451,
-          "f1": 0.7884615384615384,
+          "precision": 0.8076923076923077,
+          "recall": 0.8235294117647058,
+          "f1": 0.8155339805825242,
           "support": 51
         },
         {
           "label": "DAU_SAC",
-          "precision": 0.6153846153846154,
-          "recall": 0.48,
-          "f1": 0.5393258426966292,
+          "precision": 0.7674418604651163,
+          "recall": 0.66,
+          "f1": 0.7096774193548387,
           "support": 50
         },
         {
           "label": "DAU_HUYEN",
-          "precision": 0.6486486486486487,
-          "recall": 0.48,
-          "f1": 0.5517241379310345,
+          "precision": 0.5,
+          "recall": 0.32,
+          "f1": 0.3902439024390244,
           "support": 50
         },
         {
           "label": "DAU_HOI",
-          "precision": 0.8222222222222222,
-          "recall": 0.74,
-          "f1": 0.7789473684210526,
+          "precision": 0.8297872340425532,
+          "recall": 0.78,
+          "f1": 0.8041237113402062,
           "support": 50
         },
         {
           "label": "DAU_NGA",
-          "precision": 0.6086956521739131,
-          "recall": 0.56,
-          "f1": 0.5833333333333334,
+          "precision": 0.5625,
+          "recall": 0.54,
+          "f1": 0.5510204081632653,
           "support": 50
         },
         {
           "label": "DAU_NANG",
-          "precision": 0.8596491228070176,
-          "recall": 0.875,
-          "f1": 0.8672566371681416,
+          "precision": 0.8135593220338984,
+          "recall": 0.8571428571428571,
+          "f1": 0.8347826086956521,
           "support": 56
         }
       ],
@@ -201,157 +219,175 @@
         {
           "true": "DAU_HUYEN",
           "predicted": "DAU_NGA",
-          "count": 14,
-          "rate_of_true_class": 0.28
-        },
-        {
-          "true": "DAU_NGA",
-          "predicted": "DAU_HUYEN",
-          "count": 8,
-          "rate_of_true_class": 0.16
-        },
-        {
-          "true": "idle",
-          "predicted": "xin chào",
-          "count": 7,
-          "rate_of_true_class": 0.1320754716981132
+          "count": 17,
+          "rate_of_true_class": 0.34
         },
         {
           "true": "idle",
           "predicted": "tạm biệt",
-          "count": 7,
-          "rate_of_true_class": 0.1320754716981132
+          "count": 8,
+          "rate_of_true_class": 0.1509433962264151
         },
         {
-          "true": "tuổi",
-          "predicted": "tên",
-          "count": 7,
-          "rate_of_true_class": 0.1320754716981132
-        },
-        {
-          "true": "có",
-          "predicted": "bạn",
-          "count": 7,
-          "rate_of_true_class": 0.14
-        },
-        {
-          "true": "DAU_SAC",
+          "true": "idle",
           "predicted": "xin chào",
-          "count": 7,
-          "rate_of_true_class": 0.14
-        },
-        {
-          "true": "DAU_HOI",
-          "predicted": "DAU_SAC",
           "count": 6,
-          "rate_of_true_class": 0.12
-        },
-        {
-          "true": "DAU_NGA",
-          "predicted": "DAU_SAC",
-          "count": 6,
-          "rate_of_true_class": 0.12
+          "rate_of_true_class": 0.11320754716981132
         },
         {
           "true": "tạm biệt",
           "predicted": "idle",
+          "count": 6,
+          "rate_of_true_class": 0.11764705882352941
+        },
+        {
+          "true": "idle",
+          "predicted": "không",
+          "count": 5,
+          "rate_of_true_class": 0.09433962264150944
+        },
+        {
+          "true": "tạm biệt",
+          "predicted": "xin chào",
           "count": 5,
           "rate_of_true_class": 0.09803921568627451
+        },
+        {
+          "true": "DAU_NGA",
+          "predicted": "idle",
+          "count": 5,
+          "rate_of_true_class": 0.1
+        },
+        {
+          "true": "DAU_NGA",
+          "predicted": "DAU_SAC",
+          "count": 5,
+          "rate_of_true_class": 0.1
+        },
+        {
+          "true": "DAU_NGA",
+          "predicted": "DAU_HUYEN",
+          "count": 5,
+          "rate_of_true_class": 0.1
+        },
+        {
+          "true": "idle",
+          "predicted": "xin lỗi",
+          "count": 4,
+          "rate_of_true_class": 0.07547169811320754
         }
       ],
       "evaluation": "nested_leave_one_signer_out",
-      "latency_ms_per_sequence_cpu": 1.5038420000200858,
-      "parameters": 175506,
-      "train_eval_seconds": 294.35082364082336
+      "latency_ms_per_sequence_cpu": 1.1615180000080727,
+      "parameters": 93202,
+      "train_eval_seconds": 336.21447920799255
     },
     "gru": {
-      "accuracy": 0.8089519650655022,
-      "macro_precision": 0.8111754155790148,
-      "macro_recall": 0.8089461298146092,
-      "macro_f1": 0.8088458742798691,
+      "accuracy": 0.8067685589519651,
+      "macro_precision": 0.8092698818667601,
+      "macro_recall": 0.8069141576966216,
+      "macro_f1": 0.8048673126342293,
       "per_signer_accuracy": {
-        "D": 0.8285714285714286,
-        "C": 0.8397435897435898,
-        "F": 0.7605633802816901,
-        "E": 0.8926174496644296,
-        "A": 0.7450980392156863,
-        "B": 0.7641509433962265
+        "D": 0.8761904761904762,
+        "C": 0.8461538461538461,
+        "F": 0.7323943661971831,
+        "E": 0.8791946308724832,
+        "A": 0.7320261437908496,
+        "B": 0.7169811320754716
       },
       "per_signer_macro_f1": {
-        "D": 0.8081040416188671,
-        "C": 0.8344552853706172,
-        "F": 0.7496180395303202,
-        "E": 0.8842206340271355,
-        "A": 0.7522562913547568,
-        "B": 0.7649772336175844
+        "D": 0.8520355370428141,
+        "C": 0.8366727871371834,
+        "F": 0.7125988302705673,
+        "E": 0.8628010553449149,
+        "A": 0.736328450132798,
+        "B": 0.7077572075867047
       },
       "signer_mean_std": {
         "accuracy": {
-          "mean": 0.8051241384788419,
-          "std": 0.05774245890141768
+          "mean": 0.7971567658800517,
+          "std": 0.07777088290058351
         },
         "macro_f1": {
-          "mean": 0.7989385875865468,
-          "std": 0.05363505499138151
+          "mean": 0.7846989779191637,
+          "std": 0.07320327698762653
         }
       },
-      "validation_macro_f1_mean": 0.8077239742112305,
+      "validation_macro_f1_mean": 0.768035645184083,
+      "best_epoch": 15,
       "best_epoch_per_test_signer": {
-        "D": 18,
-        "C": 7,
-        "F": 7,
-        "E": 10,
-        "A": 7,
-        "B": 8
+        "D": 15,
+        "C": 15,
+        "F": 15,
+        "E": 15,
+        "A": 15,
+        "B": 15
       },
+      "validation_curve_mean": [
+        0.40533351965800835,
+        0.5861272552213715,
+        0.7050336736049748,
+        0.7241080726301995,
+        0.7411555927314213,
+        0.7427310172522037,
+        0.7624138032033562,
+        0.7532110764617769,
+        0.7572564620475325,
+        0.7700592748250461,
+        0.7697251895619229,
+        0.7613107482401745,
+        0.7661874031798955,
+        0.7679118582955903,
+        0.768035645184083
+      ],
       "per_class": [
         {
           "label": "idle",
-          "precision": 0.4642857142857143,
-          "recall": 0.49056603773584906,
-          "f1": 0.47706422018348627,
+          "precision": 0.5,
+          "recall": 0.5471698113207547,
+          "f1": 0.5225225225225225,
           "support": 53
         },
         {
           "label": "xin chào",
-          "precision": 0.7321428571428571,
-          "recall": 0.82,
-          "f1": 0.7735849056603774,
+          "precision": 0.7719298245614035,
+          "recall": 0.88,
+          "f1": 0.822429906542056,
           "support": 50
         },
         {
           "label": "tạm biệt",
-          "precision": 0.7872340425531915,
-          "recall": 0.7254901960784313,
-          "f1": 0.7551020408163265,
+          "precision": 0.7555555555555555,
+          "recall": 0.6666666666666666,
+          "f1": 0.7083333333333334,
           "support": 51
         },
         {
           "label": "cảm ơn",
-          "precision": 0.9259259259259259,
-          "recall": 1.0,
-          "f1": 0.9615384615384616,
+          "precision": 0.9148936170212766,
+          "recall": 0.86,
+          "f1": 0.8865979381443299,
           "support": 50
         },
         {
           "label": "xin lỗi",
-          "precision": 0.9574468085106383,
+          "precision": 0.9375,
           "recall": 0.9,
-          "f1": 0.9278350515463918,
+          "f1": 0.9183673469387755,
           "support": 50
         },
         {
           "label": "tôi",
-          "precision": 1.0,
-          "recall": 0.9607843137254902,
-          "f1": 0.98,
+          "precision": 0.9433962264150944,
+          "recall": 0.9803921568627451,
+          "f1": 0.9615384615384616,
           "support": 51
         },
         {
           "label": "bạn",
-          "precision": 0.7719298245614035,
-          "recall": 0.88,
-          "f1": 0.822429906542056,
+          "precision": 0.6865671641791045,
+          "recall": 0.92,
+          "f1": 0.7863247863247863,
           "support": 50
         },
         {
@@ -363,9 +399,9 @@
         },
         {
           "label": "tuổi",
-          "precision": 0.96,
+          "precision": 0.9795918367346939,
           "recall": 0.9056603773584906,
-          "f1": 0.9320388349514563,
+          "f1": 0.9411764705882353,
           "support": 53
         },
         {
@@ -377,58 +413,58 @@
         },
         {
           "label": "khỏe",
-          "precision": 0.9807692307692307,
+          "precision": 0.9622641509433962,
           "recall": 1.0,
-          "f1": 0.9902912621359223,
+          "f1": 0.9807692307692307,
           "support": 51
         },
         {
           "label": "có",
-          "precision": 0.6938775510204082,
-          "recall": 0.68,
-          "f1": 0.6868686868686869,
+          "precision": 0.7368421052631579,
+          "recall": 0.84,
+          "f1": 0.7850467289719626,
           "support": 50
         },
         {
           "label": "không",
-          "precision": 0.8571428571428571,
-          "recall": 0.8235294117647058,
-          "f1": 0.84,
+          "precision": 0.8958333333333334,
+          "recall": 0.8431372549019608,
+          "f1": 0.8686868686868687,
           "support": 51
         },
         {
           "label": "DAU_SAC",
-          "precision": 0.7115384615384616,
-          "recall": 0.74,
-          "f1": 0.7254901960784313,
+          "precision": 0.723404255319149,
+          "recall": 0.68,
+          "f1": 0.7010309278350515,
           "support": 50
         },
         {
           "label": "DAU_HUYEN",
-          "precision": 0.5454545454545454,
-          "recall": 0.48,
-          "f1": 0.5106382978723404,
+          "precision": 0.6470588235294118,
+          "recall": 0.44,
+          "f1": 0.5238095238095238,
           "support": 50
         },
         {
           "label": "DAU_HOI",
-          "precision": 0.8837209302325582,
-          "recall": 0.76,
-          "f1": 0.8172043010752689,
+          "precision": 0.7547169811320755,
+          "recall": 0.8,
+          "f1": 0.7766990291262136,
           "support": 50
         },
         {
           "label": "DAU_NGA",
-          "precision": 0.6296296296296297,
-          "recall": 0.68,
-          "f1": 0.6538461538461539,
+          "precision": 0.6122448979591837,
+          "recall": 0.6,
+          "f1": 0.6060606060606061,
           "support": 50
         },
         {
           "label": "DAU_NANG",
-          "precision": 0.875,
-          "recall": 0.875,
-          "f1": 0.875,
+          "precision": 0.92,
+          "recall": 0.8214285714285714,
+          "f1": 0.8679245283018868,
           "support": 56
         }
       ],
@@ -436,20 +472,26 @@
         {
           "true": "DAU_HUYEN",
           "predicted": "DAU_NGA",
-          "count": 14,
-          "rate_of_true_class": 0.28
-        },
-        {
-          "true": "xin chào",
-          "predicted": "idle",
-          "count": 8,
-          "rate_of_true_class": 0.16
+          "count": 12,
+          "rate_of_true_class": 0.24
         },
         {
           "true": "idle",
           "predicted": "tạm biệt",
+          "count": 9,
+          "rate_of_true_class": 0.16981132075471697
+        },
+        {
+          "true": "cảm ơn",
+          "predicted": "bạn",
           "count": 7,
-          "rate_of_true_class": 0.1320754716981132
+          "rate_of_true_class": 0.14
+        },
+        {
+          "true": "DAU_HUYEN",
+          "predicted": "DAU_HOI",
+          "count": 7,
+          "rate_of_true_class": 0.14
         },
         {
           "true": "idle",
@@ -458,46 +500,40 @@
           "rate_of_true_class": 0.11320754716981132
         },
         {
-          "true": "có",
+          "true": "tạm biệt",
+          "predicted": "idle",
+          "count": 6,
+          "rate_of_true_class": 0.11764705882352941
+        },
+        {
+          "true": "tạm biệt",
+          "predicted": "xin chào",
+          "count": 6,
+          "rate_of_true_class": 0.11764705882352941
+        },
+        {
+          "true": "không",
+          "predicted": "idle",
+          "count": 6,
+          "rate_of_true_class": 0.11764705882352941
+        },
+        {
+          "true": "DAU_NGA",
           "predicted": "DAU_HUYEN",
           "count": 6,
           "rate_of_true_class": 0.12
         },
         {
-          "true": "DAU_HUYEN",
-          "predicted": "DAU_SAC",
-          "count": 6,
-          "rate_of_true_class": 0.12
-        },
-        {
-          "true": "tạm biệt",
+          "true": "xin chào",
           "predicted": "idle",
-          "count": 5,
-          "rate_of_true_class": 0.09803921568627451
-        },
-        {
-          "true": "có",
-          "predicted": "bạn",
-          "count": 5,
-          "rate_of_true_class": 0.1
-        },
-        {
-          "true": "không",
-          "predicted": "xin chào",
-          "count": 5,
-          "rate_of_true_class": 0.09803921568627451
-        },
-        {
-          "true": "DAU_NGA",
-          "predicted": "DAU_SAC",
           "count": 5,
           "rate_of_true_class": 0.1
         }
       ],
       "evaluation": "nested_leave_one_signer_out",
-      "latency_ms_per_sequence_cpu": 4.558825999993132,
-      "parameters": 132498,
-      "train_eval_seconds": 407.6369740962982
+      "latency_ms_per_sequence_cpu": 4.2261779999535065,
+      "parameters": 70482,
+      "train_eval_seconds": 468.68085384368896
     }
   },
   "evaluation": "nested_leave_one_signer_out",
@@ -510,18 +546,43 @@
     "B": "D"
   },
   "config": {
-    "epochs": 40,
-    "hidden": 96,
+    "epochs": 15,
+    "hidden": 64,
     "layers": 2,
     "aug_factor": 3,
-    "dropout": 0.3,
-    "weight_decay": 0.0001,
-    "early_stopping_metric": "validation_macro_f1",
-    "early_stopping_patience": 6,
-    "early_stopping_min_delta": 0.005,
+    "dropout": 0.4,
+    "weight_decay": 0.001,
+    "lr": 0.001,
+    "input_noise": 0.1,
+    "label_smoothing": 0.1,
+    "augmentation": {
+      "speed": [
+        0.8,
+        1.25
+      ],
+      "shift": 0.1,
+      "amplitude": [
+        0.8,
+        1.25
+      ],
+      "rot_std_deg": 6.0,
+      "rot_max_deg": 12.0,
+      "xy_scale": [
+        0.9,
+        1.1
+      ],
+      "noise": [
+        0.0005,
+        0.002
+      ],
+      "drop_frame": 0.03,
+      "mask_prob": 0.3
+    },
+    "epoch_selection": "mean_validation_macro_f1_curve",
     "seed": 0,
-    "final_epochs": 7
+    "tag": null,
+    "final_stop_epoch": 15
   },
-  "epoch_metrics_csv": "D:\\PYTHON\\Final-Computer-Vision\\results\\gesture_epoch_metrics.csv",
-  "best_model": "gru"
+  "best_model": "gru",
+  "epoch_metrics_csv": "D:\\PYTHON\\Final-Computer-Vision\\results\\gesture_epoch_metrics.csv"
 }

@@ -4,8 +4,10 @@ import numpy as np
 POSE_IDX = [0, 11, 12, 13, 14, 15, 16]
 ALPHABET_DIM = 63                 # 21 điểm x 3
 # 126 hình dạng tay + 4 vị trí cổ tay + 4 vị trí đầu ngón trỏ + 4 vận tốc cổ tay + 4 vận tốc đầu ngón trỏ
-# + 14 tư thế thân trên = 156.  (vị trí/vận tốc giúp phân biệt hướng nét vẽ của dấu sắc/huyền/hỏi/ngã/nặng)
-GESTURE_DIM = 2 * 63 + 4 + 4 + 4 + 4 + 2 * len(POSE_IDX)
+# + 14 tư thế thân trên + 3 cờ "có mặt" (tay 0, tay 1, pose) = 159.
+# 156 chiều đầu giữ nguyên thứ tự cũ; 3 cờ nằm ở cuối.
+# (vị trí/vận tốc giúp phân biệt hướng nét vẽ của dấu sắc/huyền/hỏi/ngã/nặng)
+GESTURE_DIM = 2 * 63 + 4 + 4 + 4 + 4 + 2 * len(POSE_IDX) + 3
 
 
 def load_labels(path):
@@ -42,7 +44,7 @@ def main_hand(hand_list):
 
 def sequence_features(hands, hand_present, pose, pose_present):
     """Module 2: tạo đặc trưng cho cả chuỗi (vector hóa).
-    hands (T,2,21,3), hand_present (T,2) bool, pose (T,33,3), pose_present (T,) bool -> (T,144)
+    hands (T,2,21,3), hand_present (T,2) bool, pose (T,33,3), pose_present (T,) bool -> (T,159)
     """
     hands = np.asarray(hands, dtype=np.float32)
     hp = np.asarray(hand_present, dtype=bool)
@@ -66,10 +68,15 @@ def sequence_features(hands, hand_present, pose, pose_present):
         return p * hp[..., None] * pm[:, None, None]
 
     def velocity(p):
+        """Sai phân trung tâm (p[t+1]-p[t-1])/2: nhiễu landmark nhỏ hơn ~2 lần so với sai phân 1 bước
+        (cùng độ lớn tín hiệu). Chỉ tính khi các frame cần thiết đều thấy tay; frame biên dùng sai phân 1 bước."""
         v = np.zeros_like(p)
+        if T > 2:
+            ok = (hp[2:] & hp[:-2])[..., None]
+            v[1:-1] = (p[2:] - p[:-2]) * 0.5 * ok
         if T > 1:
-            both = (hp[1:] & hp[:-1])[..., None]                   # chỉ tính khi cả 2 frame đều thấy tay
-            v[1:] = (p[1:] - p[:-1]) * both
+            v[0] = (p[1] - p[0]) * (hp[1] & hp[0])[..., None]
+            v[-1] = (p[-1] - p[-2]) * (hp[-1] & hp[-2])[..., None]
         return v
 
     loc_wrist, loc_tip = located(0), located(8)                    # cổ tay, đầu ngón trỏ so với vai
@@ -78,8 +85,11 @@ def sequence_features(hands, hand_present, pose, pose_present):
     body = (pose[:, POSE_IDX, :2] - center[:, None, :]) / width[:, None, None]
     body = (body * pm[:, None, None]).reshape(T, 2 * len(POSE_IDX))
 
+    # cờ "có mặt": để mô hình phân biệt "tay vắng mặt" với "tay đang nằm đúng giữa ngực" (cả hai đều ra 0)
+    flags = np.concatenate([hp.astype(np.float32), pm[:, None]], axis=1)     # (T,3)
+
     return np.concatenate([shape, loc_wrist.reshape(T, 4), loc_tip.reshape(T, 4), vel_wrist.reshape(T, 4),
-                           vel_tip.reshape(T, 4), body], axis=1).astype(np.float32)
+                           vel_tip.reshape(T, 4), body, flags], axis=1).astype(np.float32)
 
 
 def resample_by_time(times, n_out):
