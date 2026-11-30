@@ -180,7 +180,7 @@ def main():
     lat, fps, t_prev = [], 0.0, time.perf_counter()
     note, note_until, cur, cur_until = "", 0.0, None, 0.0
     pose_runs = 0
-    post_block = getattr(cs, "POST_GESTURE_BLOCK_SECONDS", getattr(cs, "LETTER_BLOCK_AFTER_GESTURE", 0.35))
+    post_block = getattr(cs, "POST_GESTURE_BLOCK_SECONDS", getattr(cs, "LETTER_BLOCK_AFTER_GESTURE", 0.7))
 
     def say(msg, secs=3.0):
         nonlocal note, note_until
@@ -219,10 +219,11 @@ def main():
         else:
             log_event("tu", label)
             builder.add_word(label)
-            set_mode(False, announce=False)               # sau một từ cử chỉ: về chế độ CHỮ
+            set_mode(False, announce=False)
             say(f"Từ: {label}")
         cooldown_until = now + config.GESTURE_COOLDOWN
-        letters_blocked_until = now + post_block         # tránh đọc nhầm chữ cái ngay sau nét dấu
+        letters_blocked_until = now + post_block
+        tracker.still_count = 0          # buộc đếm lại đủ STILL_FRAMES sau khi chốt cử chỉ mới đọc chữ cái
         recent.clear()
         stable_label, stable_count, last_committed = None, 0, None
 
