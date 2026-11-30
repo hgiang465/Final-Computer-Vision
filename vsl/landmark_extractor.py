@@ -60,6 +60,27 @@ def _assign_slots(hand_arrays, labels):
     return hands, present
 
 
+def _pose_has_shoulders(pose, landmarks=None):
+    """Chỉ coi pose là đủ khi hai vai nằm trong khung, không rơi vào (0, 0)."""
+    shoulders = pose[[11, 12], :2]
+    if landmarks is not None:
+        try:
+            for lm in (landmarks[11], landmarks[12]):
+                visibility = getattr(lm, "visibility", 1.0)
+                presence = getattr(lm, "presence", 1.0)
+                if visibility < 0.5 or presence < 0.5:
+                    return False
+        except (IndexError, AttributeError, TypeError):
+            pass
+    if np.any(~np.isfinite(shoulders)):
+        return False
+    if np.any(shoulders[:, 0] < 0.02) or np.any(shoulders[:, 0] > 0.98):
+        return False
+    if np.any(shoulders[:, 1] < 0.02) or np.any(shoulders[:, 1] > 0.98):
+        return False
+    return float(np.linalg.norm(shoulders[0] - shoulders[1])) >= 0.05
+
+
 class LandmarkExtractor:
     def __init__(self, use_pose=False, max_hands=2):
         import mediapipe as mp
@@ -131,8 +152,9 @@ class LandmarkExtractor:
         if need_pose and self._pose is not None:
             pr = self._pose.process(rgb)
             if pr.pose_landmarks:
-                out.pose = np.array([[p.x, p.y, p.z] for p in pr.pose_landmarks.landmark], np.float32)
-                out.pose_present = True
+                lm = pr.pose_landmarks.landmark
+                out.pose = np.array([[p.x, p.y, p.z] for p in lm], np.float32)
+                out.pose_present = _pose_has_shoulders(out.pose, lm)
         return out
 
     def _process_tasks(self, rgb, need_pose):
@@ -150,8 +172,9 @@ class LandmarkExtractor:
         if need_pose and self._pose is not None:
             pr = self._pose.detect_for_video(image, ts)
             if pr.pose_landmarks:
-                out.pose = np.array([[p.x, p.y, p.z] for p in pr.pose_landmarks[0]], np.float32)
-                out.pose_present = True
+                lm = pr.pose_landmarks[0]
+                out.pose = np.array([[p.x, p.y, p.z] for p in lm], np.float32)
+                out.pose_present = _pose_has_shoulders(out.pose, lm)
         return out
 
     def close(self):
@@ -178,6 +201,8 @@ def draw_landmarks(frame, fl, draw_pose=False):
             cv2.line(frame, px[a], px[b], (255, 160, 0), 2)
         for p in px.values():
             cv2.circle(frame, p, 4, (255, 160, 0), -1)
+        cv2.putText(frame, "Vai", px[11], cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 160, 0), 2, cv2.LINE_AA)
+        cv2.putText(frame, "Vai", px[12], cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 160, 0), 2, cv2.LINE_AA)
     return frame
 
 

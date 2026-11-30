@@ -1,16 +1,3 @@
-"""THÍ NGHIỆM ABLATION: bỏ/đổi TỪNG thành phần của hệ thống rồi đo xem kết quả thay đổi bao nhiêu.
-
-Ablation trả lời câu hỏi: "thành phần này có thật sự cần không?" Mỗi dòng của bảng là một phiên bản của hệ thống,
-các phiên bản chỉ khác nhau ĐÚNG MỘT điểm, và đều được đánh giá bằng cùng một cách (leave-one-signer-out:
-lần lượt giữ lại 1 người làm tập test, train bằng những người còn lại).
-
-Cách chạy (từ thư mục gốc project):
-    python -m scripts.ablation alphabet              # chữ cái: ảnh hưởng của chuẩn hóa, lật gương, toạ độ z
-    python -m scripts.ablation gesture               # cử chỉ: ảnh hưởng của pose, vận tốc, điểm thân trên
-    python -m scripts.ablation all
-Tuỳ chọn:  --quick (chạy nhanh để thử)   --models RandomForest MLP   --arch gru|lstm   --epochs 40   --aug 3
-Kết quả:   results/ablation_<alphabet|gesture>.csv / .json / .png   (bảng + biểu đồ để đưa vào báo cáo)
-"""
 import argparse
 import json
 
