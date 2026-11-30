@@ -1,150 +1,359 @@
 # Nhận diện Ngôn ngữ Ký hiệu Việt Nam (VSL)
 
-Dự án môn Thị giác máy tính nhận diện ký hiệu qua webcam và ghép kết quả thành câu.
+Ứng dụng nhận diện bàn tay bằng MediaPipe, dự đoán chữ cái tĩnh và cử chỉ/dấu động, sau đó ghép thành câu tiếng Việt bằng [SentenceBuilder](vsl/vietnamese.py).
 
-## Tính năng
+## Chức năng chính
 
-- **Bảng chữ cái:** MediaPipe Hands trích xuất 21 điểm bàn tay; mô hình Random Forest hoặc MLP phân loại ký hiệu tĩnh.
-- **Cử chỉ và dấu:** MediaPipe Hands + Pose trích xuất landmark trên từng khung hình; ứng dụng lấy mẫu lại thành chuỗi 30 khung hình để mô hình LSTM hoặc GRU phân loại.
-- **Ghép câu:** `sentence_app.py` kết hợp chữ cái, dấu và từ/cử chỉ thành câu tiếng Việt (Unicode NFC).
+- Nhận diện chữ cái và chữ số tĩnh bằng MediaPipe Hands.
+- Nhận diện cử chỉ, từ và dấu thanh bằng MediaPipe Hands + Pose.
+- Hiển thị hai bàn tay, hai vai, khuỷu tay, cổ tay và trạng thái đang ký.
+- Ghép chữ cái thành từ, gắn dấu tiếng Việt bằng Unicode NFC.
+- Ghép từ/cử chỉ thành câu.
+- Kiểm tra tỉ lệ nhận nhầm khi người dùng không ký.
+- Huấn luyện, kiểm tra dữ liệu, ablation và đường cong học.
 
-> **Dữ liệu:** Repository không chứa bộ dữ liệu VSL thực tế. Hãy tự thu thập dữ liệu của nhóm. Các nhãn trong
-> `config/labels_alphabet.txt` và `config/labels_gesture.txt` chỉ là danh sách khởi đầu; cần thống nhất nhãn và cách ký hiệu
-> với người am hiểu VSL trước khi thu dữ liệu.
+Lưu ý: thư mục `data/` không kèm dữ liệu VSL thực tế. Các nhãn trong `config/labels_alphabet.txt` và `config/labels_gesture.txt` là danh sách khởi đầu; trước khi thu dữ liệu, cần thống nhất chính xác cách ký với người am hiểu VSL.
 
-## Cấu trúc dự án
+## Yêu cầu môi trường
 
-```text
-.
-├── config/       # Danh sách nhãn
-├── data/         # Dữ liệu tự thu thập
-├── models/       # Model đã huấn luyện và model MediaPipe
-├── results/      # Metrics, biểu đồ và kết quả chạy
-├── scripts/      # Mã thu thập dữ liệu, huấn luyện, ứng dụng và tự kiểm tra
-├── vsl/          # Module lõi: cấu hình, đặc trưng, dự đoán, giao diện
-├── *.py          # Lệnh khởi chạy tương thích từ thư mục gốc
-├── README.md
-└── requirements.txt
-```
+- Windows, webcam.
+- Python 3.10–3.12.
+- Khuyên dùng môi trường ảo.
+- PyTorch cần có khi huấn luyện hoặc chạy nhận diện cử chỉ.
 
-Chạy các lệnh từ thư mục gốc của dự án; các file `.py` ở gốc chuyển tiếp tới script tương ứng
-trong `scripts/`, nên cách gọi lệnh hiện tại không thay đổi.
+## Cài đặt lần đầu
 
-## Yêu cầu
-
-- Python 3.10–3.12 được khuyến nghị.
-- Webcam.
-- PyTorch để huấn luyện và nhận diện cử chỉ; ứng dụng chữ cái có thể chạy độc lập nếu chỉ có model chữ cái.
-
-## Cài đặt
-
-### Windows (PowerShell)
+Mở PowerShell tại thư mục gốc dự án:
 
 ```powershell
+cd D:\PYTHON\Final-Computer-Vision
+
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Kiểm tra cài đặt (không cần mở camera):
+Nếu PowerShell chặn kích hoạt môi trường, có thể cài và chạy trực tiếp bằng Python trong `venv`:
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe selftest.py
+```
+
+MediaPipe thường tự tải hai model lần đầu chạy:
+
+- `models/mediapipe/hand_landmarker.task`
+- `models/mediapipe/pose_landmarker_lite.task`
+
+Nếu máy không tải được tự động, đặt hai tệp `.task` vào thư mục `models/mediapipe/`.
+
+## Cấu trúc file chính
+
+```text
+Final-Computer-Vision/
+├── collect_alphabet.py          # Chuyển tiếp sang scripts/collect_alphabet.py
+├── collect_gesture.py           # Chuyển tiếp sang scripts/collect_gesture.py
+├── train_alphabet.py            # Chuyển tiếp sang scripts/train_alphabet.py
+├── train_gesture.py             # Chuyển tiếp sang scripts/train_gesture.py
+├── sentence_app.py              # Chuyển tiếp sang scripts/sentence_app.py
+├── selftest.py                  # Chuyển tiếp sang scripts/selftest.py
+│
+├── config/
+│   ├── labels_alphabet.txt      # Nhãn chữ cái, dấu hình, số và idle
+│   └── labels_gesture.txt       # Nhãn cử chỉ/từ và idle
+│
+├── data/
+│   ├── alphabet.csv             # Dữ liệu chữ cái: person, label, tọa độ tay
+│   └── gesture/<nhãn>/          # Mẫu cử chỉ dạng .npz
+│
+├── models/
+│   ├── alphabet_model.joblib    # Model chữ cái
+│   ├── gesture_model.pt         # Model cử chỉ
+│   └── mediapipe/               # Model MediaPipe Hands/Pose
+│
+├── results/                     # Model metrics, biểu đồ, log và dữ liệu kiểm tra
+│
+├── scripts/
+│   ├── collect_alphabet.py      # Thu dữ liệu chữ cái
+│   ├── collect_gesture.py       # Thu dữ liệu cử chỉ/dấu
+│   ├── train_alphabet.py        # Huấn luyện chữ cái
+│   ├── train_gesture.py         # Huấn luyện cử chỉ
+│   ├── sentence_app.py          # App ghép câu
+│   ├── check_data.py            # Kiểm tra đủ dữ liệu chưa
+│   ├── learning_curve.py        # Đánh giá đường cong học
+│   ├── ablation.py              # So sánh đặc trưng/kiến trúc
+│   └── selftest.py              # Tự kiểm tra 5 phần
+│
+└── vsl/
+    ├── config.py                # Đường dẫn, camera, kích thước, ngưỡng chung
+    ├── config_sentence.py       # Ngưỡng nhận cử chỉ và thời gian giữ chữ
+    ├── landmark_extractor.py    # Trích xuất và vẽ tay/pose
+    ├── features.py              # Vector đặc trưng tay và chuỗi
+    ├── predictors.py            # AlphabetPredictor và GesturePredictor
+    ├── gesture_model.py         # Kiến trúc LSTM/GRU
+    ├── vietnamese.py            # Ghép chữ, dấu và từ thành câu
+    ├── ui.py                    # Vẽ chữ lên OpenCV
+    ├── reporting.py             # Hàm ghi metrics/CSV
+    └── nosign.py                # Test nhận nhầm khi không ký
+```
+
+Các lệnh khởi chạy ở thư mục gốc đều chuyển tới file tương ứng trong `scripts/`. Có thể dùng cả `python sentence_app.py` lẫn `python -m scripts.sentence_app`.
+
+## Quy trình chạy lần lượt
+
+### 1. Kiểm tra hệ thống
 
 ```powershell
 python selftest.py
 ```
 
-Nếu PowerShell chặn kích hoạt môi trường, có thể chạy trực tiếp bằng Python trong venv:
+Để thử camera trong phần MediaPipe:
 
 ```powershell
-.\venv\Scripts\python.exe -m pip install -r requirements.txt
+python selftest.py --camera
 ```
 
-MediaPipe thường tự tải các model cần thiết khi chạy lần đầu. Nếu tải tự động thất bại, tải các tệp dưới đây
-vào thư mục `models/mediapipe/`:
+Tự kiểm tra chạy các module bằng dữ liệu giả trong thư mục tạm, không ghi đè dữ liệu thật.
 
-- [hand_landmarker.task](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task)
-- [pose_landmarker_lite.task](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task)
+### 2. Thống nhất nhãn
 
-## Quy trình dữ liệu và huấn luyện
+Sửa hai file:
 
-1. Thống nhất nhãn trong `config/labels_alphabet.txt` và `config/labels_gesture.txt`.
-2. Thu dữ liệu chữ cái và cử chỉ theo hướng dẫn bên dưới.
-3. Huấn luyện từng mô hình:
+- `config/labels_alphabet.txt`: chữ cái, chữ số, nhãn `idle`, nhãn dấu hình.
+- `config/labels_gesture.txt`: cử chỉ/từ và nhãn `idle`.
 
-   ```bash
-   python train_alphabet.py
-   python train_gesture.py
-   ```
+Sau khi đổi danh sách nhãn, xóa hoặc tái thu dữ liệu tương ứng. Không nên thay tên nhãn giữa các lần thu.
 
-Huấn luyện cử chỉ cần ít nhất 3 signer: mỗi fold giữ một signer làm test, chọn một signer khác làm validation theo
-vòng xoay có seed cố định, và dùng các signer còn lại để train. Các chỉ số train/validation loss, accuracy và macro-F1
-được in theo từng epoch và lưu trong `results/gesture_epoch_metrics.csv`. Epoch tốt nhất được chọn theo validation
-macro-F1; huấn luyện fold dừng sau 6 epoch không cải thiện macro-F1 ít nhất 0.005. Mặc định dùng hidden size 96,
-dropout 0.3 và weight decay 1e-4. Mô hình cuối train trên toàn bộ dữ liệu với số epoch trung vị từ các fold; train
-metrics ở bước này không phải validation/test metrics.
+### 3. Thu dữ liệu chữ cái
 
-Huấn luyện bảng chữ cái dùng nested split theo người: mỗi vòng giữ một signer làm test, chọn một signer khác làm
-validation theo vòng xoay có seed cố định, và dùng các signer còn lại để train/chọn mô hình. Sau đó train lại trên
-train + validation rồi đánh giá signer test. Với 10 signer, mỗi fold có 8 train, 1 validation, 1 test; mỗi signer
-làm test đúng một lần. Các frame của một signer không bị chia giữa các tập. Cần ít nhất 3 signer.
-
-4. Chạy ứng dụng:
-
-   ```bash
-   python sentence_app.py
-   ```
-
-Các mô hình được lưu ở `models/alphabet_model.joblib` và `models/gesture_model.pt`.
-Kết quả huấn luyện và biểu đồ được lưu trong `results/`.
-
-## Thu dữ liệu
-
-### Bảng chữ cái
-
-```bash
+```powershell
 python collect_alphabet.py --person A
 ```
 
-- `r`: bắt đầu/dừng ghi nhãn hiện tại.
-- `n` / `p`: chuyển sang nhãn kế/trước.
-- `u`: hoàn tác lần ghi gần nhất.
+Thay `A` bằng mã người khác, ví dụ `B`, `C`, `D`.
+
+Phím:
+
+- `r`: bắt đầu/dừng ghi.
+- `n` / `p`: nhãn kế/trước.
+- `d` hoặc `u`: xoá batch mới nhất vừa ghi trong phiên.
 - `q`: thoát.
 
-Thu khoảng 250 khung hình cho mỗi nhãn, mỗi người. Giữ đúng ký hiệu nhưng thay đổi nhẹ vị trí,
-khoảng cách và góc cổ tay. Nên thu từ nhiều người để mô hình hoạt động tốt hơn với người mới.
+Mỗi nhãn nên thu khoảng 250 khung hình cho từng người. Giữ hình tay đúng nhãn nhưng thay đổi nhẹ khoảng cách, vị trí, góc cổ tay và góc camera.
 
-### Cử chỉ
+Chữ số phải thu trong cùng quy trình. Khi chạy app, chế độ `SỐ` dùng các nhãn chữ số và chế độ `CHỮ` dùng các nhãn còn lại để giảm nhầm hình giữa chữ `V` với số `2`, chữ `O` với số `0`.
 
-```bash
+### 4. Thu dữ liệu cử chỉ và dấu
+
+```powershell
 python collect_gesture.py --person A
 ```
 
-- `SPACE`: quay một mẫu (đếm ngược 2 giây, sau đó ghi khoảng 1,5 giây).
-- `n` / `p`: chuyển cử chỉ.
-- `u`: xóa mẫu vừa quay.
+- Ngồi cách webcam vừa đủ để thấy hai vai và hai bàn tay.
+- Thực hiện cử chỉ hoàn chỉnh trong khoảng 1,5 giây.
+- Hướng tới 40–60 mẫu mỗi cử chỉ/dấu, cộng dữ liệu của ít nhất 3–5 người.
+- Phải thu đủ nhãn `idle`: tay nghỉ, tay thay đổi tự nhiên, thao tác tay không thuộc bộ ký hiệu.
+
+Phím:
+
+- `SPACE`: chuẩn bị 2 giây rồi ghi 1 mẫu khoảng 1,5 giây.
+- `n` / `p`: nhãn kế/trước.
+- `d`: xoá mẫu mới nhất vừa ghi trong phiên.
 - `q`: thoát.
 
-Ngồi đủ xa để camera thấy hai vai và hai bàn tay; thực hiện trọn cử chỉ trong khoảng 1,5 giây.
-Hướng tới 40–60 mẫu cho mỗi cử chỉ, tổng hợp từ ít nhất 3 người. Nhãn `idle` cũng quan trọng: hãy thu các tình huống không ký hiệu như tay nghỉ hoặc cử động ngẫu nhiên.
+Ứng dụng thu giữ tối đa `SEQ_LEN = 30` frame sau khi lấy mẫu lại theo thời gian. Dữ liệu được lưu vào `data/gesture/<nhãn>/<person>_<timestamp>.npz`.
 
-## Sử dụng ứng dụng ghép câu
+### 5. Kiểm tra dữ liệu
 
-Trong `sentence_app.py`, tay đứng yên được dùng để nhận diện chữ cái; chuyển động tay được dùng để nhận diện
-cử chỉ hoặc dấu. Giao diện hiển thị trạng thái tay, chữ đang được dự đoán, tiến trình giữ ổn định và câu hiện tại.
+```powershell
+python -m scripts.check_data
+```
 
-- `SPACE`: kết thúc từ đang đánh vần.
-- `b`: hoàn tác bước cuối.
-- `c`: xóa câu.
-- `,` / `.`: giảm/tăng độ nhạy phát hiện chuyển động.
-- `q`: thoát.
+Bảng kiểm tra được lưu:
 
-Nếu chỉ có một trong hai mô hình, ứng dụng dùng phần tương ứng. Để ghép câu đầy đủ, hãy huấn luyện cả hai mô hình.
-Khi báo cáo độ chính xác, chỉ sử dụng kết quả đo sau khi huấn luyện trên dữ liệu thực của nhóm.
+- `results/data_check_alphabet.csv`
+- `results/data_check_gesture.csv`
 
-## Huấn luyện nhanh
+Mục tiêu tối thiểu:
 
-Để chạy thử huấn luyện cử chỉ với ít epoch hơn:
+- Mỗi nhãn chữ cái có khoảng 250 frame/người.
+- Cử chỉ có khoảng 40–60 mẫu/nhãn.
+- Ít nhất 3 người; khuyên 5–6 người để đánh giá khác signer.
+- Mẫu cử chỉ thấy tay ít nhất 50% frame.
+- Mẫu cử chỉ thấy vai/thân ít nhất 70% frame.
 
-```bash
+### 6. Huấn luyện model chữ cái
+
+```powershell
+python train_alphabet.py
+```
+
+Tùy chọn:
+
+```powershell
+python train_alphabet.py --compare
+python train_alphabet.py --no-mirror
+```
+
+- `--compare`: so sánh dữ liệu có/không lật gương.
+- `--no-mirror`: không dùng bản lật gương.
+
+Model được lưu tại `models/alphabet_model.joblib`. Kết quả gồm `results/alphabet_metrics.json`, `results/alphabet_confusion.png` và các metric theo người.
+
+### 7. Huấn luyện model cử chỉ
+
+```powershell
+python train_gesture.py
+```
+
+Chạy thử nhanh:
+
+```powershell
 python train_gesture.py --quick
 ```
+
+Các tùy chọn quan trọng:
+
+```powershell
+python train_gesture.py --epochs 15 --hidden 64 --layers 2 --aug 3
+python train_gesture.py --archs lstm gru --final gru
+python train_gesture.py --no-final
+python train_gesture.py --tag seed1 --seed 1
+```
+
+- `--quick`: chạy ít epoch và ít augmentation.
+- `--archs`: kiến trúc huấn luyện, mặc định cả `lstm` và `gru`.
+- `--final`: ép kiến trúc được lưu cho app.
+- `--no-final`: bỏ bước train lại toàn bộ dữ liệu để lưu model.
+- `--tag`: lưu kết quả trong thư mục con của `results/`.
+
+Model được lưu tại `models/gesture_model.pt`.
+
+### 8. Chạy ablation
+
+```powershell
+python -m scripts.ablation alphabet
+python -m scripts.ablation gesture
+python -m scripts.ablation all --quick
+```
+
+Tùy chọn:
+
+```powershell
+python -m scripts.ablation alphabet --models RandomForest MLP --stride 3
+python -m scripts.ablation gesture --arch gru --epochs 40 --aug 3
+```
+
+Kết quả được lưu dưới `results/ablation_*.csv`, `.json` và `.png`.
+
+### 9. Vẽ đường cong học
+
+```powershell
+python -m scripts.learning_curve alphabet
+python -m scripts.learning_curve gesture
+```
+
+Chạy nhanh:
+
+```powershell
+python -m scripts.learning_curve alphabet --quick
+python -m scripts.learning_curve gesture --quick
+```
+
+Tùy chọn cử chỉ:
+
+```powershell
+python -m scripts.learning_curve gesture --ks 1 3 5 --repeats 2
+```
+
+Nếu đường cong gần phẳng ở cuối, thêm dữ liệu ít cải thiện. Nếu còn dốc, cần thu thêm người hoặc mẫu.
+
+### 10. Chạy app ghép câu
+
+```powershell
+python sentence_app.py
+```
+
+Ứng dụng sẽ dùng model nào tồn tại:
+
+- Chỉ có model chữ cái: nhận chữ/từ đánh vần tĩnh.
+- Chỉ có model cử chỉ: nhận cử chỉ/từ/dấu.
+- Có cả hai: ghép đầy đủ câu.
+
+Trong app:
+
+- Tay đứng yên: nhận chữ cái/chữ số.
+- Tay di chuyển: gom thành đoạn cử chỉ/dấu.
+- Cần thấy đủ hai vai để Pose được dùng cho cử chỉ.
+- Giao diện hiển thị `Tay: 0/2`, trạng thái vai và kết quả dự đoán.
+
+Phím:
+
+- `SPACE`: kết thúc từ đang đánh vần ngay.
+- `n`: đổi giữa chế độ `CHỮ` và `SỐ`.
+- `b`: hoàn tác bước cuối.
+- `c`: xóa toàn bộ câu.
+- `,` / `.`: tăng/giảm độ nhạy phát hiện chuyển động.
+- `q`: thoát ứng dụng.
+
+**Cách kết thúc trong app hiện tại**
+
+- Một từ đánh vần kết thúc tự động nếu không thấy tay trong `1.5 giây`.
+- Có thể nhấn `SPACE` để kết thúc từ sớm.
+- Cử chỉ/từ sẽ được thêm vào câu tự động sau khi mô hình xác nhận.
+- Khi bấm `q`, phiên kết thúc và app in câu cuối cùng.
+- Bấm `c` chỉ xóa câu hiện tại.
+- Hiện chưa có một cử chỉ/chấm câu tự động kết thúc cả câu. Nếu cần, hãy thêm nhãn như `KET_THUC`/`CHAM` vào `labels_gesture.txt` và xử lý trong `commit_gesture()` của `scripts/sentence_app.py`.
+
+### 11. Kiểm tra nhận nhầm khi không ký
+
+Chạy test không ký trong 120 giây:
+
+```powershell
+python sentence_app.py --nosign 120 --scenario tay_nghi --person A
+```
+
+Các kịch bản:
+
+- `tay_nghi`
+- `khong_co_tay`
+- `tay_tu_do`
+- `noi_chuyen`
+- `hinh_tay_la`
+
+Kết quả được lưu trong `results/nosign_log.csv`.
+
+Xem bảng tổng hợp:
+
+```powershell
+python sentence_app.py --summary
+```
+
+Bảng tổng hợp dài hạn được lưu tại `results/nosign_summary.csv`.
+
+## Cấu hình thường dùng
+
+Các ngưỡng nhận diện cử chỉ nằm trong [vsl/config.py](vsl/config.py) và [vsl/config_sentence.py](vsl/config_sentence.py).
+
+- `SEQ_SECONDS`: độ dài cửa sổ cử chỉ, mặc định 1.5 giây.
+- `SEQ_LEN`: số frame sau resampling, mặc định 30.
+- `GESTURE_CONF`: độ tin cậy tối thiểu của cử chỉ.
+- `GESTURE_CONFIRM`: số lần dự đoán trùng nhau để xác nhận.
+- `ALPHABET_CONF`: độ tin cậy tối thiểu của chữ cái.
+- `ALPHABET_HOLD_FRAMES`: số frame giữ tay yên trước khi nhận chữ.
+- `MOVE_HI` / `MOVE_LO`: ngưỡng phát hiện tay di chuyển/đứng yên.
+- `STILL_FRAMES`: số frame cần giữ yên để đọc chữ cái.
+- `WORD_GAP_SECONDS`: thời gian không thấy tay để tự kết thúc từ.
+- `POSE_EVERY_IDLE`: chu kỳ chạy Pose khi tay đứng yên.
+- `POSE_HOLD_SECONDS`: thời gian giữ pose gần nhất.
+
+## Khi model dự đoán sai
+
+1. Chạy `python -m scripts.check_data` để kiểm tra dữ liệu.
+2. Kiểm tra nhãn, số lượng mẫu và người thu.
+3. Thêm nhãn `idle` trong cả hai bộ dữ liệu.
+4. Thu lại dữ liệu cử chỉ ở khoảng cách đủ thấy hai vai.
+5. Huấn luyện lại chữ cái/cử chỉ.
+6. Chạy test `--nosign` với các kịch bản không ký.
+7. Chỉ báo cáo accuracy thật khi kết quả được tính trên người chưa xuất hiện trong tập train/validation.

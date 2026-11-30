@@ -1,10 +1,3 @@
-"""Kiểm tra TÌNH HUỐNG KHÔNG KÝ HIỆU: đếm số lần app tự nhận nhầm khi bạn KHÔNG ký gì.
-
-Dùng qua sentence_app.py:
-    python sentence_app.py --nosign 120 --scenario tay_nghi --person A     (test 120 giây)
-    python sentence_app.py --summary                                      (xem bảng tổng hợp mọi lần test)
-Mỗi lần test ghi thêm 1 dòng vào results/nosign_log.csv.
-"""
 import csv
 import time
 

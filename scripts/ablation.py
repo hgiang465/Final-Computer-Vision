@@ -18,9 +18,8 @@ from vsl.reporting import mean_std
 from scripts.train_alphabet import clean_label
 
 
-# =====================================================================================
+
 # PHẦN 1: CHỮ CÁI. Mỗi "biến thể" là một cách biến 21 điểm landmark thành vector đặc trưng.
-# =====================================================================================
 def feat_raw(raw):
     """1. Không chuẩn hóa: dùng toạ độ thô trong ảnh. Tay ở chỗ khác/xa hơn thì số liệu khác hẳn."""
     return raw.reshape(len(raw), -1)
@@ -125,11 +124,10 @@ def run_alphabet(models=("RandomForest",), stride=3):
     return rows
 
 
-# =====================================================================================
 # PHẦN 2: CỬ CHỈ. Mỗi "biến thể" là một tập con các đặc trưng của vector 156 chiều.
 #   0:126 hình dạng tay | 126:130 vị trí cổ tay so với vai | 130:134 vị trí đầu ngón trỏ so với vai
 #   134:138 vận tốc cổ tay | 138:142 vận tốc đầu ngón trỏ | 142:156 7 điểm thân trên (pose)
-# =====================================================================================
+
 def hands_only_features(s):
     """Đặc trưng CHỈ DÙNG BÀN TAY (không pose): hình dạng + vị trí/vận tốc theo toạ độ ảnh (tâm ảnh = 0)."""
     hands, hp = s["hands"], np.asarray(s["hand_present"], bool)

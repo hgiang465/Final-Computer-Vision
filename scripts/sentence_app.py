@@ -1,32 +1,3 @@
-"""APP GHÉP CÂU (bản mượt): một app duy nhất, không cần chuyển chế độ.
-
-Bạn ký liên tục:  tôi  tên  là  H  O  [dấu mũ]  [dấu huyền]  N  G   ->   "tôi tên là HỒNG"
-
-CÁCH APP PHÂN BIỆT CHỮ CÁI VÀ CỬ CHỈ (không bị lẫn nhau):
-- Tay ĐỨNG YÊN và được giữ ổn định  -> CHỮ CÁI (model chữ cái, chạy từng frame như trước, rất nhanh).
-- Tay DI CHUYỂN liên tục đủ lâu     -> một "ĐOẠN CHUYỂN ĐỘNG" (một lần ký cử chỉ/dấu).
-        Chỉ khi đoạn chuyển động KẾT THÚC (tay dừng lại hoặc ra khỏi khung hình), app mới phân loại cả đoạn đó
-        một lần bằng model cử chỉ (tay + pose). Nhờ vậy:
-- nhích tay chỉnh hình chữ cái (chuyển động ngắn)     -> KHÔNG bị hiểu thành cử chỉ
-- đang giữ yên một chữ cái                              -> KHÔNG chạy model cử chỉ
-- đang ký cử chỉ (kể cả dừng ngắn giữa chừng)           -> KHÔNG đọc chữ cái
-        Đoạn chuyển động bị loại (nhãn idle hoặc độ tin cậy thấp) thì tay đứng yên sau đó vẫn đọc được chữ cái.
-- Pose (vai/khuỷu/cổ tay) được chạy CHẬM khi tay đứng yên (cứ vài frame một lần, giữ lại kết quả gần nhất)
-    và chạy MỌI frame khi tay đang di chuyển/phân loại cử chỉ, nên đọc chữ cái vẫn nhanh như khi không có pose,
-    còn cử chỉ vẫn có đủ hand + pose như lúc huấn luyện và giao diện luôn hiển thị cả tay lẫn vai.
-- Nhãn bắt đầu bằng DAU_ ghép vào từ đang đánh vần; MODE_SO/MODE_CHU đổi chế độ số/chữ; nhãn khác là một từ.
-- Không thấy tay ~1,5 giây -> kết thúc từ đang đánh vần.
-
-KIỂM TRA KHÔNG KÝ HIỆU:
-  python sentence_app.py --nosign 120 --scenario tay_nghi --person A    # test 120 giây, KHÔNG ký hiệu gì
-  python sentence_app.py --summary                                     # bảng tổng hợp mọi lần test
-
-Phím:  SPACE = kết thúc từ | n = đổi chế độ SỐ/CHỮ | b = hoàn tác | c = xoá hết | q = thoát
-       ,  = nhạy hơn với chuyển động | . = đỡ nhạy hơn
-Các hằng số chỉnh được (tuỳ chọn, thêm vào vsl/config_sentence.py; không có thì dùng mặc định bên dưới):
-  SEGMENT_MIN_MOVING_FRAMES, SEGMENT_END_STILL_FRAMES, SEGMENT_MAX_SECONDS, POSE_EVERY_IDLE, POSE_HOLD_SECONDS,
-  GESTURE_EVAL_GAP_FRAMES, GESTURE_CONFIRM_EVALS
-"""
 import argparse
 import collections
 import json

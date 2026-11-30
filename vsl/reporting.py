@@ -1,4 +1,3 @@
-"""Hàm báo cáo dùng chung: chỉ số từng lớp, các cặp nhầm lẫn nhiều nhất, trung bình ± độ lệch chuẩn giữa các người."""
 import numpy as np
 from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 
