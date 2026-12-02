@@ -1,0 +1,6 @@
+﻿model,variant,accuracy_mean,accuracy_std,macro_f1_mean,macro_f1_std,pooled_accuracy,pooled_macro_f1
+GRU,1. Chỉ hình dạng bàn tay (không chuyển động),0.8302,0.0746,0.8229,0.0725,0.8373,0.8363
+GRU,"2. Tay + chuyển động, KHÔNG pose (toạ độ ảnh)",0.8299,0.0613,0.8232,0.0526,0.8352,0.8325
+GRU,3. Đầy đủ nhưng bỏ vận tốc,0.8291,0.0567,0.8203,0.0536,0.8362,0.8342
+GRU,4. Đầy đủ nhưng bỏ 7 điểm thân trên,0.8128,0.0795,0.8045,0.0708,0.821,0.8199
+GRU,5. Đầy đủ: tay + pose + vận tốc [ĐANG DÙNG],0.8261,0.0742,0.8177,0.0698,0.8352,0.8333

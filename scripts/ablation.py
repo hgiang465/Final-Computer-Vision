@@ -159,7 +159,7 @@ GESTURE_VARIANTS = [
 def run_gesture(arch="gru", epochs=40, hidden=96, layers=2, aug=3, seed=0):
     import torch
     from scripts import train_gesture as tg
-    assert GESTURE_DIM == 156, "features.py đã đổi số chiều: cập nhật chỉ số cột trong ablation.py"
+    assert GESTURE_DIM == 159, "features.py đã đổi số chiều: cập nhật chỉ số cột trong ablation.py"
     device = "cuda" if torch.cuda.is_available() else "cpu"
     samples = tg.load_samples(config.GESTURE_DIR)
     classes = sorted({s["label"] for s in samples})

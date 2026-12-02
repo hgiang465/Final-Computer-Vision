@@ -1,0 +1,92 @@
+[
+  {
+    "model": "GRU",
+    "variant": "1. Chỉ hình dạng bàn tay (không chuyển động)",
+    "accuracy_mean": 0.8302265177871774,
+    "accuracy_std": 0.07460372046576634,
+    "macro_f1_mean": 0.8228501600389224,
+    "macro_f1_std": 0.07253902955606556,
+    "pooled_accuracy": 0.8373362445414847,
+    "pooled_macro_f1": 0.8363078315971363,
+    "per_signer_accuracy": {
+      "A": 0.7451,
+      "B": 0.7453,
+      "C": 0.8462,
+      "D": 0.881,
+      "E": 0.9329,
+      "F": 0.831
+    }
+  },
+  {
+    "model": "GRU",
+    "variant": "2. Tay + chuyển động, KHÔNG pose (toạ độ ảnh)",
+    "accuracy_mean": 0.8298660875853466,
+    "accuracy_std": 0.0612754367760356,
+    "macro_f1_mean": 0.8232492167265145,
+    "macro_f1_std": 0.05260630419941985,
+    "pooled_accuracy": 0.8351528384279476,
+    "pooled_macro_f1": 0.8325065245756667,
+    "per_signer_accuracy": {
+      "A": 0.7386,
+      "B": 0.7925,
+      "C": 0.8718,
+      "D": 0.881,
+      "E": 0.8926,
+      "F": 0.8028
+    }
+  },
+  {
+    "model": "GRU",
+    "variant": "3. Đầy đủ nhưng bỏ vận tốc",
+    "accuracy_mean": 0.8290597359273822,
+    "accuracy_std": 0.05670325453558296,
+    "macro_f1_mean": 0.8203366421773896,
+    "macro_f1_std": 0.05363453542102042,
+    "pooled_accuracy": 0.8362445414847162,
+    "pooled_macro_f1": 0.834249358459825,
+    "per_signer_accuracy": {
+      "A": 0.7778,
+      "B": 0.783,
+      "C": 0.8846,
+      "D": 0.8952,
+      "E": 0.8591,
+      "F": 0.7746
+    }
+  },
+  {
+    "model": "GRU",
+    "variant": "4. Đầy đủ nhưng bỏ 7 điểm thân trên",
+    "accuracy_mean": 0.8127501304952386,
+    "accuracy_std": 0.07950433142083249,
+    "macro_f1_mean": 0.8044944611669734,
+    "macro_f1_std": 0.07082817313331,
+    "pooled_accuracy": 0.8209606986899564,
+    "pooled_macro_f1": 0.8199465051522402,
+    "per_signer_accuracy": {
+      "A": 0.6993,
+      "B": 0.7264,
+      "C": 0.8526,
+      "D": 0.881,
+      "E": 0.8792,
+      "F": 0.838
+    }
+  },
+  {
+    "model": "GRU",
+    "variant": "5. Đầy đủ: tay + pose + vận tốc [ĐANG DÙNG]",
+    "accuracy_mean": 0.8261269190194147,
+    "accuracy_std": 0.07421966804926916,
+    "macro_f1_mean": 0.8176864929863273,
+    "macro_f1_std": 0.06977454201823953,
+    "pooled_accuracy": 0.8351528384279476,
+    "pooled_macro_f1": 0.8332696893221563,
+    "per_signer_accuracy": {
+      "A": 0.7712,
+      "B": 0.7358,
+      "C": 0.8718,
+      "D": 0.8905,
+      "E": 0.9128,
+      "F": 0.7746
+    }
+  }
+]

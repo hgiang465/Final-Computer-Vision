@@ -1,0 +1,110 @@
+[
+  {
+    "model": "RandomForest",
+    "variant": "1. Không chuẩn hóa (toạ độ thô)",
+    "accuracy_mean": 0.705235517568851,
+    "accuracy_std": 0.04527306951357009,
+    "macro_f1_mean": 0.6865672760551907,
+    "macro_f1_std": 0.034609374953135284,
+    "pooled_accuracy": 0.7048198757763975,
+    "pooled_macro_f1": 0.7003709497940442,
+    "per_signer_accuracy": {
+      "A": 0.7401,
+      "B": 0.7722,
+      "C": 0.6767,
+      "D": 0.7079,
+      "E": 0.6467,
+      "F": 0.6879
+    }
+  },
+  {
+    "model": "RandomForest",
+    "variant": "2. Chỉ trừ cổ tay",
+    "accuracy_mean": 0.7910332383665718,
+    "accuracy_std": 0.035186555109802675,
+    "macro_f1_mean": 0.7730095251353687,
+    "macro_f1_std": 0.04867326852233503,
+    "pooled_accuracy": 0.7912298136645963,
+    "pooled_macro_f1": 0.7883693124441032,
+    "per_signer_accuracy": {
+      "A": 0.7991,
+      "B": 0.7594,
+      "C": 0.8397,
+      "D": 0.8236,
+      "E": 0.7579,
+      "F": 0.7665
+    }
+  },
+  {
+    "model": "RandomForest",
+    "variant": "3. Trừ cổ tay + chia kích thước [ĐANG DÙNG]",
+    "accuracy_mean": 0.9042991452991452,
+    "accuracy_std": 0.0202960978569189,
+    "macro_f1_mean": 0.8968250341295848,
+    "macro_f1_std": 0.0171093679526405,
+    "pooled_accuracy": 0.9041987577639752,
+    "pooled_macro_f1": 0.9021852856822866,
+    "per_signer_accuracy": {
+      "A": 0.919,
+      "B": 0.9205,
+      "C": 0.9227,
+      "D": 0.872,
+      "E": 0.8904,
+      "F": 0.9013
+    }
+  },
+  {
+    "model": "RandomForest",
+    "variant": "4. Như 3 nhưng KHÔNG lật gương",
+    "accuracy_mean": 0.9007720797720798,
+    "accuracy_std": 0.03339086369061226,
+    "macro_f1_mean": 0.8933244830383987,
+    "macro_f1_std": 0.03196084724142831,
+    "pooled_accuracy": 0.900695652173913,
+    "pooled_macro_f1": 0.898664228430649,
+    "per_signer_accuracy": {
+      "A": 0.9116,
+      "B": 0.9131,
+      "C": 0.92,
+      "D": 0.8333,
+      "E": 0.9073,
+      "F": 0.9194
+    }
+  },
+  {
+    "model": "RandomForest",
+    "variant": "5. Như 3 + xoay chuẩn hướng bàn tay",
+    "accuracy_mean": 0.9154700854700853,
+    "accuracy_std": 0.02530654726039128,
+    "macro_f1_mean": 0.9090677635480261,
+    "macro_f1_std": 0.021943748623718614,
+    "pooled_accuracy": 0.9153291925465838,
+    "pooled_macro_f1": 0.9138422910363673,
+    "per_signer_accuracy": {
+      "A": 0.9043,
+      "B": 0.9382,
+      "C": 0.9367,
+      "D": 0.8704,
+      "E": 0.9221,
+      "F": 0.9212
+    }
+  },
+  {
+    "model": "RandomForest",
+    "variant": "6. Như 3 nhưng bỏ toạ độ z",
+    "accuracy_mean": 0.9212697056030389,
+    "accuracy_std": 0.03186414094927036,
+    "macro_f1_mean": 0.9117226094682244,
+    "macro_f1_std": 0.02881882670062767,
+    "pooled_accuracy": 0.9210434782608695,
+    "pooled_macro_f1": 0.9190582080858889,
+    "per_signer_accuracy": {
+      "A": 0.9025,
+      "B": 0.9577,
+      "C": 0.9446,
+      "D": 0.8695,
+      "E": 0.9191,
+      "F": 0.9342
+    }
+  }
+]
